@@ -155,12 +155,12 @@ class ProvidersOverlay(_HudOverlay):
         outer.setContentsMargins(22, 18, 22, 18)
         outer.setSpacing(10)
 
-        title = QLabel("🔌  ENGINE  &  PROVIDERS")
+        title = QLabel("🔌  MOTOR  E  PROVEDORES")
         title.setFont(hud_font(13, QFont.Weight.Bold))
         title.setStyleSheet(f"color: {C.PRI}; background: transparent;")
         outer.addWidget(title)
 
-        sub = QLabel("Choose what powers the conversation. "
+        sub = QLabel("Escolha o que alimenta a conversa. "
                      "Gemini is the default and needs nothing set up here.")
         sub.setWordWrap(True)
         sub.setFont(hud_font(8))
@@ -231,7 +231,7 @@ class ProvidersOverlay(_HudOverlay):
         outer.addWidget(self._footer)
 
         row = QHBoxLayout(); row.setSpacing(8)
-        apply_btn = QPushButton("▸  SAVE  &&  APPLY")     # && — a lone & is a Qt shortcut marker
+        apply_btn = QPushButton("▸  SALVAR  E  APLICAR")
         apply_btn.setFixedHeight(34)
         apply_btn.setFont(hud_font(9, QFont.Weight.Bold))
         apply_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -243,7 +243,7 @@ class ProvidersOverlay(_HudOverlay):
         apply_btn.clicked.connect(self._apply)
         row.addWidget(apply_btn, 2)
 
-        close = QPushButton("CLOSE")
+        close = QPushButton("FECHAR")
         close.setFixedHeight(34)
         close.setFont(hud_font(9))
         close.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -853,7 +853,7 @@ class ProvidersOverlay(_HudOverlay):
         lay.addWidget(self._sidecar_combo)
 
         self._first_combo = self._combo()
-        self._first_combo.addItem("Try Gemini first  —  faster", "after")
+        self._first_combo.addItem("Tentar Gemini primeiro  —  mais rápido", "after")
         self._first_combo.addItem(
             "Try the other one first  —  keeps more on your machine", "before")
         self._first_combo.setCurrentIndex(1 if self._sidecar_first else 0)
