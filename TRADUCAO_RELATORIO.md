@@ -101,4 +101,22 @@ nomes próprios ou texto destinado ao modelo.
 
 ## Verificação final
 
-Será preenchida após as alterações e os testes.
+- `python -m compileall .`: passou.
+- `python -m providers._tests`: 99 passaram, 0 falharam.
+- O teste exibiu uma exceção de conexão simulada durante os casos de falha,
+  esperada pelo próprio teste; o resumo final foi 99/0.
+- A inicialização offscreen completa ainda não foi feita porque a interface
+  desktop já estava aberta no ambiente de teste e depende de áudio/configuração
+  interativa; a compilação e o conjunto de testes foram executados.
+- Piper possui vozes brasileiras no catálogo remoto: `pt_BR-cadu-medium`,
+  `pt_BR-edresson-low`, `pt_BR-faber-medium` e `pt_BR-jeff-medium`. Elas são
+  baixadas sob demanda; não foi alterada a escolha automática de voz.
+
+## Estado da entrega
+
+Esta rodada cobre a primeira tradução dos rótulos principais da interface,
+provedores, painel móvel e mensagens centrais de sessão. Ainda há textos
+visíveis em inglês em áreas secundárias de `gui/`, `main.py`, `core/`,
+`actions/`, `plugins/`, `setup.py` e no painel móvel que precisam de uma segunda
+passada para que o objetivo de traduzir literalmente tudo o que o usuário vê
+seja considerado completo.
