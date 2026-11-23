@@ -803,7 +803,7 @@ class JarvisLive:
         self._last_user_speech = time.monotonic()   # start the auto-sleep clock now
         if not self.ui.muted:
             self.ui.set_state("LISTENING")
-        self.ui.write_log(f"SYS: Awake — {reason}.")
+        self.ui.write_log(f"SYS: Ativo — {reason}.")
 
     def sleep(self, reason: str = "timeout") -> None:
         if not self._awake:
@@ -814,7 +814,7 @@ class JarvisLive:
             detector.reset()        # nothing heard before sleeping may wake it again
         self.set_speaking(False)
         self.ui.set_state("SLEEPING")
-        self.ui.write_log(f"SYS: Sleeping — {reason}. Say 'Hey Jarvis' to wake me.")
+        self.ui.write_log(f"SYS: Dormindo — {reason}. Diga 'Hey Jarvis' para me acordar.")
 
     async def _run_sleep_watch(self) -> None:
         """Auto-sleep after the configured silence window (wake-word mode only)."""
@@ -843,7 +843,7 @@ class JarvisLive:
             self._wake_enabled = True
             save_wake_word_enabled(True)
             if not self._ensure_wake_detector():
-                self.ui.write_log("SYS: Wake word is on, but the detector could not start — "
+                self.ui.write_log("SYS: A palavra de ativação está ligada, mas o detector não iniciou — "
                                   "listening normally.")
                 return "enabled"
             self.sleep(reason="wake word enabled")
@@ -1115,7 +1115,7 @@ class JarvisLive:
             self._clear_stall()
             print(f"[JARVIS] ⚠️  No response for {_STALL_LIMIT:.0f}s — "
                   f"the live session is not answering. Rebuilding it.")
-            self.ui.write_log("SYS: The model stopped answering — reconnecting.")
+            self.ui.write_log("SYS: O modelo parou de responder — reconectando.")
             self.request_reconnect(keep_context=True, reason="no response")
             return          # this session is going away; the new one gets its own watcher
 
@@ -1198,7 +1198,7 @@ class JarvisLive:
         """Called from Qt main thread when user presses Remote Control."""
         if self._dashboard is None:
             self.ui.write_log(
-                "SYS: Dashboard unavailable. "
+                "SYS: Painel indisponível. "
                 "Run: pip install fastapi \"uvicorn[standard]\" cryptography"
             )
             return None
@@ -1226,7 +1226,7 @@ class JarvisLive:
         # asleep either (the sleep gate is not just for the mic). Wake first with
         # "Hey Jarvis" or the WAKE NOW button.
         if self._wake_enabled and not self._awake:
-            self.ui.write_log("SYS: I'm asleep — say 'Hey Jarvis' or tap WAKE NOW first.")
+            self.ui.write_log("SYS: Estou dormindo — diga 'Hey Jarvis' ou toque primeiro em ACORDAR AGORA.")
             return
         asyncio.run_coroutine_threadsafe(
             self.session.send_client_content(
@@ -1355,7 +1355,7 @@ class JarvisLive:
                 self._engine.interrupt()
             except Exception:
                 pass
-        self.ui.write_log("SYS: Interrupted — listening...")
+        self.ui.write_log("SYS: Interrompido — ouvindo...")
 
     def speak(self, text: str):
         if not self._loop or not self.session:
@@ -2602,7 +2602,7 @@ class JarvisLive:
             pipe = get_pipeline()
             llm_id = str(pipe.get("llm") or "").strip()
             if not llm_id:
-                raise RuntimeError("no language model is chosen")
+                raise RuntimeError("nenhum modelo de linguagem foi escolhido")
             missing = registry.missing_fields(llm_id, get_provider_config(llm_id))
             if missing:
                 raise RuntimeError(f"{llm_id} needs: {', '.join(missing)}")
@@ -2757,7 +2757,7 @@ class JarvisLive:
                     if not getattr(self, "_no_engine_said", False):
                         self._no_engine_said = True
                         self.ui.write_log(
-                            "SYS: No Gemini key and no local engine set up yet — open ⚙ → "
+                            "SYS: Nenhuma chave Gemini nem motor próprio configurado — abra ⚙ → "
                             "ENGINE & PROVIDERS and choose MY OWN SETUP, or add a Gemini key.")
                     self.ui.set_state("SLEEPING")
                     await asyncio.sleep(5)
@@ -2808,7 +2808,7 @@ class JarvisLive:
                         # Say it plainly: the difference between "it reconnected"
                         # and "it reconnected and still knows what we were doing"
                         # is the whole point, and it is invisible otherwise.
-                        self.ui.write_log("SYS: Reconnected — conversation restored.")
+                        self.ui.write_log("SYS: Reconectado — conversa restaurada.")
 
                     # Wake word: if enabled, come up ASLEEP (mic gated, silent)
                     # until the user says "Hey Jarvis" or taps wake in the UI.
@@ -2989,7 +2989,7 @@ class JarvisLive:
 
                 # Invalid API key — stop hammering the API, prompt re-configuration
                 if "API key not valid" in err_str or "1007" in err_str:
-                    self.ui.write_log("ERR: API key invalid — please re-enter your key.")
+                    self.ui.write_log("ERR: Chave de API inválida — insira sua chave novamente.")
                     self.ui.set_state("SLEEPING")
                     self.ui.prompt_reconfig()
                     while not self.ui._win._ready:
