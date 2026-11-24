@@ -13,7 +13,7 @@ Legenda: **F** funcional/validado; **P** parcial; **D** defeito conhecido; **N**
 | Pesquisa e navegador | P |
 | Visão e tela | P |
 | Controle de arquivos/aplicativos | P |
-| Tarefas em segundo plano | P |
+| Tarefas em segundo plano | P — persistência, cancelamento, pausa e retomada validados; UI de ações ainda limitada |
 | Subagentes | P — 9 perfis carregados pelo mesmo motor; coordenação uniforme ainda não comprovada |
 | Proatividade | P |
 | Horário silencioso proativo | F — padrão 23:00–07:00, configurável em `api_keys.json` |

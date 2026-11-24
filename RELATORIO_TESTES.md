@@ -11,6 +11,7 @@
 - Agentes: 9 perfis Markdown carregados pelo mesmo motor, todos com ferramentas válidas.
 - Proatividade: horário silencioso configurável carregado e avaliado pelo gate de disparo.
 - Segurança estrutural: perfis de tarefas carregados sem ferramentas fora da allowlist; compilação do carregador de ações aprovada.
+- Tarefas: teste isolado confirmou pausa e retomada preservando o checkpoint/status.
 
 ## Não realizados
 

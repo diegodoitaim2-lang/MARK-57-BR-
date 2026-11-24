@@ -12,6 +12,7 @@
 - Memória: exclusão e feedback expostos ao agente, com bloqueio de credenciais óbvias.
 - Subagentes: perfis especializados adicionados ao motor de tarefas sem duplicar infraestrutura.
 - Proatividade: janela silenciosa configurável adicionada ao gate de mensagens espontâneas.
+- Tarefas: pausa e retomada adicionadas ao motor persistente e à ferramenta de tarefas.
 - Testes automatizados existentes: 105 aprovados, 0 reprovados.
 
 ## Percentual
