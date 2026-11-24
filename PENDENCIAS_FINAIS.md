@@ -7,4 +7,5 @@
 - Auditar permissões de cada ação e cobertura de cancelamento.
 - Implementar persistência/retomada de tarefas e aprendizado de procedimentos com aprovação.
 - Implementar atualização segura com backup e comparação.
+- Verificar a consulta do atualizador contra o GitHub em uma rede que permita a API; o módulo já falha explicitamente sem modificar arquivos.
 - Criar pacote/instalador Windows somente após estabilização.

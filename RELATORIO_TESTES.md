@@ -12,6 +12,7 @@
 - Proatividade: horário silencioso configurável carregado e avaliado pelo gate de disparo.
 - Segurança estrutural: perfis de tarefas carregados sem ferramentas fora da allowlist; compilação do carregador de ações aprovada.
 - Tarefas: teste isolado confirmou pausa e retomada preservando o checkpoint/status.
+- Atualizador: compilação aprovada; consulta remota não verificada neste ambiente e não alterou o worktree.
 
 ## Não realizados
 
