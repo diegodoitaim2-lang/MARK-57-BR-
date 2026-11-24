@@ -12,6 +12,6 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Falha na compilação" }
     & $python -c "from core.tasks.agents import load; print('Perfis:', ', '.join(sorted(load(['agents']))))"
     & $python -c "from providers.tts_piper import PiperTTS; print(PiperTTS({'voice':'pt_BR-faber-medium'}).probe())"
-    Write-Host "Validação concluída. Para gerar um executável, instale PyInstaller e revise os arquivos incluídos antes de empacotar."
+Write-Host "Validação de release concluída. O pacote PyInstaller validado fica em dist/JARVIS/JARVIS.exe; este script não altera configurações nem credenciais."
 }
 finally { Pop-Location }
