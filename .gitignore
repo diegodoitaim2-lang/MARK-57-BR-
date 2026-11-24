@@ -49,3 +49,6 @@ desktop.ini
 logs/
 downloads/
 screenshots/
+
+# Downloaded Piper voice models (large runtime assets)
+providers/voices/*
