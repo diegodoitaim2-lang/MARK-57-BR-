@@ -14,6 +14,6 @@
 ## Entregas verificadas nesta fase
 
 - `dist/JARVIS/JARVIS.exe` abre em processo real.
-- A voz `pt_BR-faber-medium` está incluída no pacote PyInstaller.
+- As vozes `pt_BR-faber-medium` e `pt-BR-razo-medium` estão incluídas no pacote PyInstaller após a reconstrução desta fase.
 - A coleta completa do PyQt6 foi adicionada ao spec após a falha de `QtWidgets` no executável; a nova compilação iniciou em processo real sem esse erro.
 - O pacote não inclui `config/api_keys.json`, `memory/routines.json` nem credenciais.

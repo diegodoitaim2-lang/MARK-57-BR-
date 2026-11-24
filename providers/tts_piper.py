@@ -103,6 +103,16 @@ _VOICE_DIR = _voice_dir()
 _CATALOG_URL = ("https://huggingface.co/rhasspy/piper-voices/resolve/main/"
                 "voices.json?download=true")
 
+# Community Piper model for the requested Razo voice. It is separate from the
+# official rhasspy catalog and is distributed under MIT.
+_COMMUNITY_VOICES = {
+    "pt-BR-razo-medium": (
+        "https://huggingface.co/Lucasllfs/Razo-piper-voice/resolve/main/pt-BR-razo-medium.onnx",
+        "https://huggingface.co/Lucasllfs/Razo-piper-voice/resolve/main/config.json",
+    ),
+}
+PROJECT_VOICE_CHOICES = ("pt_BR-faber-medium", "pt-BR-razo-medium")
+
 # Piper builds most voices at 22.05 kHz; the speaker is open at 24 kHz. The
 # model reports its own rate and that is what gets used - assuming 22050 would
 # play a 16 kHz voice nine percent slow and sound like a worse model rather than
@@ -215,8 +225,6 @@ def download(voice: str, log=None) -> Path:
     Into a scratch folder first, moved into place only once both files are
     complete. Piper writes straight to the final name, so a download cut short
     left a truncated .onnx that every later check took for an installed voice."""
-    from piper.download_voices import download_voice
-
     _VOICE_DIR.mkdir(parents=True, exist_ok=True)
     target = _VOICE_DIR / f"{voice}.onnx"
     if target.exists():
@@ -228,19 +236,27 @@ def download(voice: str, log=None) -> Path:
     shutil.rmtree(partial, ignore_errors=True)
     partial.mkdir(parents=True, exist_ok=True)
     try:
-        try:
-            download_voice(voice, partial)
-        except Exception as e:
-            if "CERTIFICATE_VERIFY_FAILED" not in str(e):
-                raise
-            if not _use_certifi():
-                raise RuntimeError(
-                    "this Python cannot check HTTPS certificates. On macOS run "
-                    "'Install Certificates.command' from the Python folder in "
-                    "Applications, or: pip install certifi") from e
-            if log:
-                log("SYS: this Python has no certificate store — using certifi's and retrying")
-            download_voice(voice, partial)
+        if voice in _COMMUNITY_VOICES:
+            import urllib.request
+            from core.tls import context as tls_context
+            for url, suffix in zip(_COMMUNITY_VOICES[voice], (".onnx", ".onnx.json")):
+                with urllib.request.urlopen(url, context=tls_context(), timeout=120) as response:
+                    (partial / f"{voice}{suffix}").write_bytes(response.read())
+        else:
+            from piper.download_voices import download_voice
+            try:
+                download_voice(voice, partial)
+            except Exception as e:
+                if "CERTIFICATE_VERIFY_FAILED" not in str(e):
+                    raise
+                if not _use_certifi():
+                    raise RuntimeError(
+                        "this Python cannot check HTTPS certificates. On macOS run "
+                        "'Install Certificates.command' from the Python folder in "
+                        "Applications, or: pip install certifi") from e
+                if log:
+                    log("SYS: this Python has no certificate store — using certifi's and retrying")
+                download_voice(voice, partial)
         for part in partial.iterdir():
             os.replace(part, _VOICE_DIR / part.name)
     finally:
@@ -511,8 +527,8 @@ PROVIDER = {
          "local": True, "values": {}},
     ),
     "needs": (
-        Field("voice", "Voz", kind="choice", choices=(),
-              hint="A star means it is already downloaded; TEST fetches the rest"),
+        Field("voice", "Voz", kind="choice", choices=PROJECT_VOICE_CHOICES,
+              hint="Faber vem incluída; Razo baixa o modelo comunitário MIT"),
         Field("follow_language", "Acompanhar o idioma que você fala", kind="bool",
               default="1", required=False,
               hint="Uses a downloaded voice for whatever language Whisper heard"),
@@ -536,6 +552,6 @@ def choices_for(field_key: str) -> tuple:
     here = installed()
     cat = catalog()
     if not cat:
-        return tuple(here)
+        return tuple(dict.fromkeys(PROJECT_VOICE_CHOICES + tuple(here)))
     rest = [v for v in sorted(cat) if v not in here]
-    return tuple(here) + tuple(rest)
+    return tuple(dict.fromkeys(PROJECT_VOICE_CHOICES + tuple(here) + tuple(rest)))
