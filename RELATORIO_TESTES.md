@@ -15,6 +15,7 @@
 - Atualizador: compilação aprovada; consulta remota não verificada neste ambiente e não alterou o worktree.
 - Auditoria final: `BUILD_WINDOWS.ps1` retornou código 0; Piper pronto, 9 perfis carregados e `main.py` iniciou processo real.
 - Pacote Windows: PyInstaller gerou `dist/JARVIS/JARVIS.exe`; o executável foi iniciado e encontrado como processo real.
+- Áudio local: 8 dispositivos de entrada, 6 de saída e dispositivo padrão detectados; Whisper `tiny` carregado em CPU/int8 em 14,6 s.
 
 ## Não realizados
 
