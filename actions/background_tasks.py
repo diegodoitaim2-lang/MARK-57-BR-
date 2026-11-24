@@ -111,6 +111,14 @@ def background_tasks(parameters: dict, player=None) -> str:
         ok = eng.cancel(task["id"])
         return (outcome.done("background_tasks", task_id=task["id"], cancelled=True)
                 if ok else outcome.failed("background_tasks", "that task is not running"))
+    if action == "pause":
+        ok = eng.pause(task["id"])
+        return (outcome.done("background_tasks", task_id=task["id"], paused=True)
+                if ok else outcome.failed("background_tasks", "that task cannot be paused"))
+    if action == "resume":
+        ok = eng.resume(task["id"])
+        return (outcome.started("background_tasks", task_id=task["id"], resumed=True)
+                if ok else outcome.failed("background_tasks", "that task is not paused"))
     if action == "steer":
         ok = eng.steer(task["id"], a.get("note") or "")
         return (outcome.done("background_tasks", task_id=task["id"], note_added=True)
@@ -133,12 +141,13 @@ TOOL = {
         "'YYYY-MM-DD HH:MM' or 'HH:MM' local time ('tonight at 2' -> '02:00'); file_path = a file to "
         "work from. After start, say in one short sentence that it is under way — the result is "
         "announced by itself when done. "
-        "list = the tasks and their state; status = how one is going; result = a finished task's "
-        "result; finish = stop now and write up what was found; cancel = stop without a result; "
+        "list = the tasks and their state; status = how one is going; pause/resume controls a "
+        "checkpointed task; result = a finished task's result; finish = stop now and write up "
+        "what was found; cancel = stop without a result; "
         "steer = add an instruction to a running task (note); agents = the available agents. "
         "task_id may be left empty to mean the latest task."),
     "brief": "Hands long work (research, reports) to a background agent: start, list, status, "
-             "result, finish, cancel, steer.",
+             "result, finish, cancel, pause, resume, steer.",
     "tier": "core",
     "parameters": {
         "type": "OBJECT",

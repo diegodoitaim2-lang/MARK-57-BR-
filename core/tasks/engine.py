@@ -43,7 +43,7 @@ from core.tasks import agents as agent_profiles
 from core.tasks.brain import NoModel
 from core.tasks.store import TaskStore, new_id
 
-ACTIVE = ("queued", "scheduled", "running", "waiting_quota")
+ACTIVE = ("queued", "scheduled", "running", "waiting_quota", "paused")
 MAX_ATTEMPTS = 3
 QUOTA_WAIT = 300                 # seconds a task sleeps when no model answered
 _RESULT_CAP = 40_000
@@ -249,6 +249,30 @@ class TaskEngine:
         self._finish(tid, "cancelled")
         return True
 
+    def pause(self, tid: str) -> bool:
+        """Pause before the current round starts; the checkpoint is preserved."""
+        t = self.store.get(tid)
+        if not t or t["status"] not in ("queued", "scheduled", "running", "waiting_quota"):
+            return False
+        with self._lock:
+            flags = self._flags.get(tid)
+            if flags is not None:
+                flags["pause"] = True
+                return True
+        self.store.update(tid, status="paused")
+        self._event(tid, "state", "paused")
+        self._wake.set()
+        return True
+
+    def resume(self, tid: str) -> bool:
+        t = self.store.get(tid)
+        if not t or t["status"] != "paused":
+            return False
+        self.store.update(tid, status="queued", quota_until=0.0, not_before=0.0)
+        self._event(tid, "state", "queued (resumed)")
+        self._wake.set()
+        return True
+
     def steer(self, tid: str, note: str) -> bool:
         note = " ".join(str(note or "").split())
         t = self.store.get(tid)
@@ -279,7 +303,8 @@ class TaskEngine:
                     continue
                 if now < float(t.get("not_before") or 0) or now < float(t.get("quota_until") or 0):
                     continue
-                self._flags[t["id"]] = {"cancel": False, "finish": bool(t.get("wrap_up")), "halt": False}
+                self._flags[t["id"]] = {"cancel": False, "finish": bool(t.get("wrap_up")),
+                                        "halt": False, "pause": False}
                 th = threading.Thread(target=self._work, args=(t["id"],), daemon=True,
                                       name=f"task-{t['id']}")
                 self._workers[t["id"]] = th
@@ -356,6 +381,10 @@ class TaskEngine:
             round_began = self._clock()
             if flags["halt"]:
                 return                               # shutdown: stays `running`, resumes later
+            if flags.get("pause"):
+                self.store.update(tid, status="paused")
+                self._event(tid, "state", "paused")
+                return
             if flags["cancel"]:
                 self._finish(tid, "cancelled")
                 return
