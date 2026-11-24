@@ -109,7 +109,7 @@ código/interface. Nesta segunda rodada foram traduzidos mais 31 rótulos e
 mensagens visíveis, principalmente no painel móvel, janela principal, plugins,
 seleção de arquivos e instalador.
 
-Total acumulado estimado: 118 textos visíveis traduzidos. O restante do código
+Total acumulado estimado: 150 textos visíveis traduzidos. O restante do código
 contém muitos literais internos, textos para o modelo, comentários e nomes de
 APIs; por isso uma contagem mecânica de strings não representa textos exibidos.
 
@@ -144,6 +144,9 @@ nomes próprios ou texto destinado ao modelo.
   painel; a compilação voltou a passar.
 - Verificação final atual: `compileall` passou e `providers._tests` resultou em
   99 aprovados e 0 falhos.
+- Foram traduzidos também os catálogos e dicas dos provedores Whisper, OpenAI-
+  compatível, Piper, voz do sistema, ElevenLabs e pipeline próprio, além de
+  mensagens adicionais do Telegram, busca de voos e envio de mensagens.
 
 ## Estado da entrega
 
