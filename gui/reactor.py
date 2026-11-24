@@ -194,8 +194,104 @@ class Reactor3D:
         self._lat_front = pm
 
     # ── frame ─────────────────────────────────────────────────────────────────
+    def _paint_arc(self, p: QPainter, cx: float, cy: float, r: float,
+                   main: QColor, acc: QColor, white: QColor, amp: float,
+                   live: bool, name: str = "") -> None:
+        """Paint the flat circular ARC reactor used by the film-style HUD.
+
+        It is deliberately drawn as vector geometry instead of an image: the
+        rings remain crisp at any window size and can react to voice/state in
+        real time.
+        """
+        amp = max(0.0, min(1.0, amp))
+        spin = self.spin
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        core = r * 0.82
+
+        # soft energy bloom behind the mechanism
+        glow = QRadialGradient(QPointF(cx, cy), core * 1.28)
+        glow.setColorAt(0.0, _with_alpha(main, 0.28 + 0.20 * amp))
+        glow.setColorAt(0.38, _with_alpha(main, 0.10 + 0.08 * amp))
+        glow.setColorAt(1.0, _with_alpha(main, 0.0))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QBrush(glow))
+        p.drawEllipse(QPointF(cx, cy), core * 1.28, core * 1.28)
+
+        def circle(rad, color, alpha, width):
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(_with_alpha(color, alpha), width))
+            p.drawEllipse(QPointF(cx, cy), rad, rad)
+
+        # dark housing and the cyan energy chamber
+        p.setBrush(QBrush(_with_alpha(QColor("#020b10"), 0.88)))
+        p.setPen(QPen(_with_alpha(main, 0.70), max(2.0, r * 0.012)))
+        p.drawEllipse(QPointF(cx, cy), core * 0.70, core * 0.70)
+        circle(core * 0.76, main, 0.72, max(1.5, r * 0.010))
+        circle(core * 0.67, white, 0.28, max(1.0, r * 0.006))
+        circle(core * 0.47, main, 0.42, max(1.0, r * 0.006))
+
+        # segmented outer armor, counter-rotating for the mechanical feel
+        outer = core * 1.02
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        for k in range(24):
+            start = int((k * 15.0 + math.degrees(spin * 0.55)) * 16)
+            span = int((9.0 if k % 3 else 6.0) * 16)
+            col = acc if k % 6 == 0 else main
+            p.setPen(QPen(_with_alpha(col, 0.82 if k % 4 else 0.42),
+                          max(1.5, r * (0.012 if k % 4 else 0.007))))
+            p.drawArc(QRectF(cx - outer, cy - outer, outer * 2, outer * 2),
+                      start, span)
+
+        # rotating energy arcs; speaking/thinking makes the reactor more active
+        for rad, direction, count in ((core * 0.88, 1.0, 3),
+                                      (core * 0.57, -1.35, 2)):
+            for k in range(count):
+                start = int((spin * 42.0 * direction + k * (360.0 / count) + 18) * 16)
+                span = int((54 + 22 * amp) * 16)
+                p.setPen(QPen(_with_alpha(acc if live else main,
+                                          0.72 + 0.18 * amp),
+                                  max(2.0, r * 0.014)))
+                p.drawArc(QRectF(cx - rad, cy - rad, rad * 2, rad * 2),
+                          start, span)
+
+        # radial tick marks around the housing
+        tick_r0, tick_r1 = core * 1.08, core * 1.16
+        p.setPen(QPen(_with_alpha(main, 0.48), max(1.0, r * 0.005)))
+        for k in range(48):
+            a = math.radians(k * 7.5 + math.degrees(spin * 0.18))
+            rr = tick_r1 if k % 4 == 0 else tick_r0
+            p.drawLine(QPointF(cx + math.cos(a) * tick_r0,
+                               cy + math.sin(a) * tick_r0),
+                       QPointF(cx + math.cos(a) * rr,
+                               cy + math.sin(a) * rr))
+
+        # live energy heart, pulsing with microphone/playback amplitude
+        hr = core * (0.16 + 0.07 * amp)
+        heart = QRadialGradient(QPointF(cx, cy), hr * 2.2)
+        heart.setColorAt(0.0, _with_alpha(white, 0.98))
+        heart.setColorAt(0.22, _with_alpha(acc if live else main, 0.95))
+        heart.setColorAt(1.0, _with_alpha(main, 0.0))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QBrush(heart))
+        p.drawEllipse(QPointF(cx, cy), hr * 2.2, hr * 2.2)
+        circle(core * 0.19, white, 0.85, max(1.0, r * 0.006))
+
+        if name:
+            f = QFont(); f.setFamilies(_DISPLAY)
+            f.setPixelSize(max(10, int(r * 0.11)))
+            f.setWeight(QFont.Weight.Light)
+            f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, max(2.0, round(r * 0.035)))
+            p.setFont(f)
+            p.setPen(QPen(_with_alpha(white, 0.82)))
+            p.drawText(QRectF(cx - r * 1.6, cy + core * 1.30, r * 3.2, r * 0.22),
+                       Qt.AlignmentFlag.AlignHCenter, name)
+        p.restore()
+
     def paint(self, p: QPainter, cx: float, cy: float, r: float, main: QColor, acc: QColor,
               white: QColor, amp: float, live: bool, name: str = "") -> None:
+        self._paint_arc(p, cx, cy, r, main, acc, white, amp, live, name)
+        return
         spin = self.spin
         amp = max(0.0, min(1.0, amp))
         dev = p.device()
