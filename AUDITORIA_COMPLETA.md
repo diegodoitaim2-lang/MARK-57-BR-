@@ -25,7 +25,8 @@ O Mark LVII não é um chatbot vazio: possui UI PyQt6, pipeline de voz/LLM, ferr
 | Pesquisa web | 2 — existente | `actions/web_search.py`, `core/tasks/research.py` |
 | Subagentes especializados | 2 — parcial | agentes e prompts existem, coordenação uniforme ainda não comprovada |
 | Monitoramento CPU/RAM | 1 — existente | `psutil`/`gui/metrics.py` |
-| Monitoramento AMD GPU/temperatura | 5 — não verificado | `pynvml` não comprova suporte à RX 570 |
+| Identificação AMD GPU | 1 — validado | WMI confirmou Radeon RX 570 Series, 4.095 MB, driver e status |
+| Monitoramento AMD GPU/temperatura | 5 — não disponível | NVML é NVIDIA; não há fonte AMD confiável instalada para carga/temperatura |
 | Palavra de ativação | 2 — opcional | `core/wake_word.py`; download pode falhar sem rede |
 | Segurança/confirmações | 2 — existente | `core/confirm.py`, `core/undo.py`, `core/tls.py`; revisão completa pendente |
 | Atualização segura | 4 — ausente como fluxo completo | precisa ser projetada antes de implementar |

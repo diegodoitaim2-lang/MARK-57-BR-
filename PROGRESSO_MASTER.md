@@ -8,6 +8,7 @@
 - Whisper pt-BR: instalado/configurado; integração de microfone real pendente.
 - Reator circular: implementado e validado por compilação.
 - OpenRouter: conexão TLS e catálogo validados; 441 modelos encontrados, 12 gratuitos.
+- Compatibilidade: RX 570 identificada por WMI; disco e tráfego de rede incluídos no diagnóstico.
 - Testes automatizados existentes: 105 aprovados, 0 reprovados.
 
 ## Percentual
@@ -19,3 +20,4 @@ Não há percentual global honesto ainda: o documento mistura funcionalidades de
 - Conversa completa com o modelo ainda precisa de teste de geração autenticada.
 - Razor não possui modelo oficial identificado no Piper.
 - GPU AMD e temperatura não foram comprovadas por uma API disponível.
+- Carga e temperatura da RX 570 permanecem indisponíveis sem uma fonte AMD de telemetria.
