@@ -26,9 +26,11 @@ class ProactiveEngine:
         self,
         min_silence_secs: int = 900,
         check_cooldown:   int = 1200,
+        quiet_hours: tuple[int, int] = (23, 7),
     ):
         self.min_silence_secs = min_silence_secs
         self.check_cooldown   = check_cooldown
+        self.quiet_hours      = quiet_hours
         self._last_triggered  = 0.0
         self._rotation        = 0          # cycles through context focus areas
 
@@ -36,7 +38,12 @@ class ProactiveEngine:
 
     def should_trigger(self, last_user_speech: float) -> bool:
         now = time.monotonic()
+        hour = datetime.now().hour
+        start, end = self.quiet_hours
+        quiet = (start > end and (hour >= start or hour < end)) or (start < end and start <= hour < end)
         return (
+            not quiet
+            and
             (now - last_user_speech) >= self.min_silence_secs
             and (now - self._last_triggered) >= self.check_cooldown
         )

@@ -306,6 +306,27 @@ def save_proactive_audio_enabled(enabled: bool) -> None:
     _save_flag("proactive_audio", enabled)
 
 
+def get_proactive_quiet_hours() -> tuple[int, int]:
+    """Return the local-hour interval in which unsolicited speech is muted."""
+    raw = load_api_keys().get("proactive_quiet_hours", [23, 7])
+    try:
+        a, b = int(raw[0]), int(raw[1])
+        if 0 <= a <= 23 and 0 <= b <= 23:
+            return a, b
+    except (TypeError, ValueError, IndexError):
+        pass
+    return 23, 7
+
+
+def save_proactive_quiet_hours(start: int, end: int) -> None:
+    try:
+        start, end = int(start), int(end)
+    except (TypeError, ValueError):
+        return
+    if 0 <= start <= 23 and 0 <= end <= 23:
+        _patch_config(proactive_quiet_hours=[start, end])
+
+
 MEDIA_RESOLUTIONS = ("default", "low", "medium", "high")
 
 
