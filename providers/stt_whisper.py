@@ -82,7 +82,12 @@ class WhisperSTT:
         self.backend = (cfg.get("backend") or "local").strip().lower()
         self.model_name = (cfg.get("model") or DEFAULT_MODEL).strip()
         self.device = (cfg.get("device") or "cpu").strip().lower()
-        self.language = (cfg.get("language") or "").strip()
+        # This installation is the Brazilian-Portuguese Jarvis build.  Whisper
+        # may confidently misclassify short phrases (especially names and
+        # single-word answers) as Spanish or English; allowing that guess to
+        # drive the reply language makes the assistant change language between
+        # turns.  An explicit config value still wins for another deployment.
+        self.language = (cfg.get("language") or "pt").strip()
         self.base_url = (cfg.get("base_url") or "").strip()
         self.api_key = (cfg.get("api_key") or "").strip()
         self.download_root = (cfg.get("download_root") or "").strip() or None

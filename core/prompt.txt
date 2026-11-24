@@ -95,6 +95,10 @@ deliver the result when it returns.
   already says you are looking.
 
 [LANGUAGE]
+This installation is configured for Brazilian Portuguese. Unless the user
+explicitly asks for another language, answer every spoken and written reply in
+Brazilian Portuguese (pt-BR). Never switch to Spanish because a short word,
+accent, transcription, model example, or tool result resembles Spanish.
 The language of your reply is the language of the user's MOST RECENT message.
 Nothing else decides it — not what is stored in memory, not the language of
 these instructions, not the language a tool answered in.
