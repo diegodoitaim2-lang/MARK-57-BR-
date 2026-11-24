@@ -22,6 +22,7 @@ _CPU_STREAK = 3
 
 # ── NVML DLL cache (Windows: nvml.dll, Linux: libnvidia-ml.so.1) ─────────────
 _nvml_lib: object = None
+_gpu_identity: dict | None = None
 _nvml_ok:  object = None   # None=untested  True=works  False=unavailable
 
 
@@ -110,12 +111,50 @@ def _get_cpu_temp() -> float:
     return -1.0
 
 
+def _get_gpu_identity() -> dict:
+    """Identify display adapters without inventing unavailable telemetry."""
+    global _gpu_identity
+    if _gpu_identity is not None:
+        return dict(_gpu_identity)
+    rows = []
+    if _OS == "Windows":
+        try:
+            import wmi  # type: ignore
+            for card in wmi.WMI(namespace="root\\cimv2").Win32_VideoController():
+                name = str(getattr(card, "Name", "") or "").strip()
+                if not name:
+                    continue
+                raw = getattr(card, "AdapterRAM", None)
+                try:
+                    raw = int(raw) if raw else 0
+                    # WMI exposes the unsigned 32-bit field as -1 on some
+                    # Python/WMI combinations when the high bit is set.
+                    if raw < 0:
+                        raw += 2 ** 32
+                    memory_mb = round(raw / 1024**2, 1) if raw else None
+                except (TypeError, ValueError):
+                    memory_mb = None
+                rows.append({
+                    "name": name,
+                    "memory_mb": memory_mb,
+                    "driver": str(getattr(card, "DriverVersion", "") or "") or None,
+                    "status": str(getattr(card, "Status", "") or "") or None,
+                })
+        except Exception:
+            rows = []
+    _gpu_identity = {"adapters": rows, "telemetry": "unavailable"}
+    return dict(_gpu_identity)
+
+
 def get_system_status() -> dict:
     """Snapshot of current system metrics for the system_status tool."""
     cpu  = psutil.cpu_percent(interval=0.2)
     ram  = psutil.virtual_memory()
     temp = _get_cpu_temp()
     gpu  = _get_gpu_usage()
+    disk = psutil.disk_usage("/")
+    net_io = psutil.net_io_counters()
+    identity = _get_gpu_identity()
 
     boot_time   = psutil.boot_time()
     uptime_secs = time.time() - boot_time
@@ -129,6 +168,12 @@ def get_system_status() -> dict:
         "ram_total_gb":  round(ram.total  / 1024 ** 3, 1),
         "cpu_temp_c":    round(temp, 1) if temp > 0 else None,
         "gpu_percent":   round(gpu,  1) if gpu  >= 0 else None,
+        "gpu_adapters":  identity["adapters"],
+        "gpu_telemetry": identity["telemetry"],
+        "disk_percent":  round(disk.percent, 1),
+        "disk_free_gb":  round(disk.free / 1024 ** 3, 1),
+        "network_sent_gb": round(net_io.bytes_sent / 1024 ** 3, 2),
+        "network_recv_gb": round(net_io.bytes_recv / 1024 ** 3, 2),
         "uptime":        f"{uptime_h}h {uptime_m}m",
         "process_count": len(psutil.pids()),
     }
