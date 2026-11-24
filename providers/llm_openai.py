@@ -363,6 +363,11 @@ class OpenAICompatLLM:
         self._httpx = httpx
         self.base = _normalise(cfg.get("base_url") or "")
         self.model = (cfg.get("model") or "").strip()
+        raw_fallbacks = cfg.get("fallback_models") or []
+        if isinstance(raw_fallbacks, str):
+            raw_fallbacks = [x.strip() for x in raw_fallbacks.split(",")]
+        self.fallback_models = [str(x).strip() for x in raw_fallbacks
+                                if str(x).strip() and str(x).strip() != self.model][:3]
         self.key = (cfg.get("api_key") or "").strip()
         if not self.key and "generativelanguage.googleapis.com" in self.base:
             # The Gemini entry needs no second key: the one Gemini Live already
@@ -556,7 +561,7 @@ class OpenAICompatLLM:
         """POST the streaming request; on Gemini, step past a model that is
         out of quota or overloaded before anything has been said."""
         gemini = "generativelanguage.googleapis.com" in self.base
-        models = self._gemini_order() if gemini else [body.get("model")]
+        models = self._gemini_order() if gemini else [body.get("model")] + self.fallback_models
         last = ""
         for model in models:
             req = dict(body, model=model)
@@ -568,9 +573,11 @@ class OpenAICompatLLM:
                     yield r
                     return
                 last = f"{r.status_code} {_terse((await r.aread()).decode('utf-8', 'replace'))}"
-                if not gemini or r.status_code not in (429, 503):
+                retryable = r.status_code in (408, 429, 500, 502, 503, 504)
+                if not retryable:
                     raise RuntimeError(last)
-                # a minute's quota or a load spike: rest this model briefly
+                # A quota/load failure rests this model briefly. For a custom
+                # fallback list, move to the next capable model immediately.
                 _gemini_rest[model] = time.monotonic() + (60 if r.status_code == 429 else 20)
         raise RuntimeError(last)
 
