@@ -78,6 +78,23 @@ durante a tradução.
 
 Nenhuma registrada até o momento.
 
+## Auditoria da primeira rodada
+
+- Branch confirmada: `traducao-pt-br`.
+- Foram comparados os quatro commits da branch com `main` e revisadas todas as
+  65 alterações de texto da primeira rodada.
+- As traduções em `gui/` são rótulos, dicas ou textos de estado exibidos; não
+  são usadas como chaves de configuração, IDs de eventos ou comparações de
+  lógica.
+- Em `main.py`, as alterações são mensagens de log/erro. Os estados internos,
+  tokens, IDs e nomes de ações não foram traduzidos.
+- No painel web, os textos alterados são `textContent`, placeholders, títulos
+  ou mensagens; os tipos de mensagem, IDs HTML e handlers JavaScript continuam
+  iguais.
+- Nenhuma chave JSON, dicionário `TOOL`, regex, valor salvo ou comparação
+  interna foi alterado.
+- Não foi necessário desfazer nenhuma tradução por risco lógico.
+
 ## Progresso e contagem
 
 - Interface desktop/HUD: 38 substituições em `gui/window.py` e
@@ -87,9 +104,14 @@ Nenhuma registrada até o momento.
   `dashboard/static/login.html`.
 - Mensagens de sessão/log: 11 substituições em `main.py`.
 
-Total atual: 65 textos visíveis traduzidos, em 7 arquivos de código/interface.
-O inventário continua maior que essa primeira rodada; os demais textos ainda
-precisam ser revisados antes da entrega final.
+Total da primeira rodada: 65 textos visíveis traduzidos, em 7 arquivos de
+código/interface. Nesta segunda rodada foram traduzidos mais 31 rótulos e
+mensagens visíveis, principalmente no painel móvel, janela principal, plugins,
+seleção de arquivos e instalador.
+
+Total acumulado estimado: 96 textos visíveis traduzidos. O restante do código
+contém muitos literais internos, textos para o modelo, comentários e nomes de
+APIs; por isso uma contagem mecânica de strings não representa textos exibidos.
 
 ## Inglês mantido de propósito
 
@@ -116,7 +138,15 @@ nomes próprios ou texto destinado ao modelo.
 
 Esta rodada cobre a primeira tradução dos rótulos principais da interface,
 provedores, painel móvel e mensagens centrais de sessão. Ainda há textos
-visíveis em inglês em áreas secundárias de `gui/`, `main.py`, `core/`,
-`actions/`, `plugins/`, `setup.py` e no painel móvel que precisam de uma segunda
-passada para que o objetivo de traduzir literalmente tudo o que o usuário vê
-seja considerado completo.
+visíveis em inglês em áreas secundárias de `gui/`, `providers/`, `main.py`,
+`core/`, `actions/`, `plugins/`, `setup.py` e `dashboard/server.py`. A segunda
+rodada avançou, mas ainda não cobre literalmente tudo o que o usuário vê.
+
+## Capturas
+
+- `C:\Users\DIEGO\AppData\Local\Temp\mark_lvii_translation_config\captures\main-window-after-events.png`
+  — janela principal em offscreen.
+- O layout não apresentou corte ou sobreposição. O backend offscreen exibiu
+  quadrados no lugar da fonte HUD, então acentos e textos devem ser conferidos
+  na janela normal. Recomenda-se conferir ENGINE & PROVIDERS, Configuração,
+  Controles, Memória, Plugins e o painel do celular.

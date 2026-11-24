@@ -49,7 +49,7 @@ def _check_python() -> None:
     if v < MIN_PY:
         print(f"\n❌ Python {v[0]}.{v[1]} detected — MARK LIV needs at "
               f"least Python {MIN_PY[0]}.{MIN_PY[1]}.")
-        print("   Install a supported version and run setup with it, e.g.:")
+        print("   Instale uma versão compatível e execute a configuração com ela, por exemplo:")
         print(f"     py -{MIN_PY[0]}.{MIN_PY[1]} setup.py        (Windows)")
         print(f"     python{MIN_PY[0]}.{MIN_PY[1]} setup.py      (macOS / Linux)")
         sys.exit(1)
@@ -72,7 +72,7 @@ def main() -> None:
     _check_python()
 
     # requirements.txt filters OS-specific extras by itself via pip markers.
-    _run("Installing Python dependencies (OS-specific extras auto-filtered)…",
+    _run("Instalando dependências Python (extras do sistema filtrados automaticamente)…",
          [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
 
     # Chromium covers Chrome/Edge/Opera/Brave/Vivaldi; Firefox for Firefox.
@@ -82,11 +82,11 @@ def main() -> None:
     # automation works without them. Failing the whole install there would send
     # a user away from a working app.
     try:
-        _run("Installing Playwright browsers (chromium + firefox)…",
+        _run("Instalando navegadores do Playwright (Chromium + Firefox)…",
              [sys.executable, "-m", "playwright", "install", "chromium", "firefox"])
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         print(f"\n⚠️  Playwright browsers were not installed ({e}).")
-        print("    Everything except browser automation works. Retry later with:")
+        print("    Tudo, exceto a automação do navegador, funciona. Tente novamente depois com:")
         print(f'    {sys.executable} -m playwright install chromium firefox')
 
     _check_assets()

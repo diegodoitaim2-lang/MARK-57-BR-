@@ -198,7 +198,7 @@
         });
         data = await r.json();
       } catch (e) {
-        document.getElementById('err').textContent = 'Connection error';
+        document.getElementById('err').textContent = 'Erro de conexão';
         shake(); return;
       }
       if (data.ok && data.token) {
