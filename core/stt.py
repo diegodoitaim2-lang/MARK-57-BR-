@@ -75,14 +75,14 @@ class VoskSTT:
 
     def __init__(self, model_path: str | None = None, language: str = "en-us"):
         from vosk import Model, KaldiRecognizer
-        print("[STT] Loading Vosk model…")
+        print("[STT] Carregando o modelo Vosk…")
         if model_path:
             model = Model(model_path)
         else:
             lang  = language.strip().lower() if language and language.strip().lower() != "auto" else "en-us"
             model = Model(lang=lang)
         self._rec = KaldiRecognizer(model, 16000)
-        print("[STT] Vosk ready.")
+        print("[STT] Vosk pronto.")
 
     def process_chunk(self, audio_bytes: bytes) -> tuple[str, bool]:
         """Feed raw int16 LE PCM bytes. Returns (text, is_final)."""

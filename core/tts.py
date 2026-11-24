@@ -166,7 +166,7 @@ def _import_kokoro_pipeline():
             ) from first_err
 
         # ── Version mismatch: upgrade kokoro silently and retry ──────────
-        print("[TTS] Kokoro/transformers version mismatch detected — upgrading kokoro…")
+        print("[TTS] Versão incompatível de Kokoro/transformers — atualizando o Kokoro…")
         import subprocess
         result = subprocess.run(
             [sys.executable, "-m", "pip", "install", "kokoro>=0.9",
@@ -185,7 +185,7 @@ def _import_kokoro_pipeline():
         for key in stale:
             del sys.modules[key]
 
-        print("[TTS] Kokoro upgraded — retrying import…")
+        print("[TTS] Kokoro atualizado — tentando importar novamente…")
         try:
             return _try_import()
         except Exception as retry_err:
@@ -281,7 +281,7 @@ class KokoroTTSEngine:
                 "does not exist", "outgoing", "local_files_only",
             )
             if any(k in _e for k in _offline_keywords):
-                print("[TTS] Kokoro model not in local cache — downloading (one-time, internet required)…")
+                print("[TTS] Modelo Kokoro não está no cache local — baixando (uma vez, requer internet)…")
                 os.environ.pop("HF_HUB_OFFLINE",      None)
                 os.environ.pop("TRANSFORMERS_OFFLINE", None)
                 os.environ.pop("HF_DATASETS_OFFLINE",  None)
@@ -298,12 +298,12 @@ class KokoroTTSEngine:
             else:
                 raise
 
-        print("[TTS] Kokoro compiling (first-time only)…")
+        print("[TTS] Compilando o Kokoro (somente na primeira vez)…")
         # Warmup: compiles PyTorch JIT graph so first real speak() call is instant.
         try:
             for _ in self._pipeline("hello", voice=self.voice, speed=self.speed):
                 pass
-            print("[TTS] Kokoro ready.")
+            print("[TTS] Kokoro pronto.")
         except Exception as e:
             print(f"[TTS] Kokoro warmup warning: {e}")
 

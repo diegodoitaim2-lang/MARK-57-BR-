@@ -109,7 +109,7 @@ código/interface. Nesta segunda rodada foram traduzidos mais 31 rótulos e
 mensagens visíveis, principalmente no painel móvel, janela principal, plugins,
 seleção de arquivos e instalador.
 
-Total acumulado estimado: 96 textos visíveis traduzidos. O restante do código
+Total acumulado estimado: 118 textos visíveis traduzidos. O restante do código
 contém muitos literais internos, textos para o modelo, comentários e nomes de
 APIs; por isso uma contagem mecânica de strings não representa textos exibidos.
 
@@ -133,6 +133,17 @@ nomes próprios ou texto destinado ao modelo.
 - Piper possui vozes brasileiras no catálogo remoto: `pt_BR-cadu-medium`,
   `pt_BR-edresson-low`, `pt_BR-faber-medium` e `pt_BR-jeff-medium`. Elas são
   baixadas sob demanda; não foi alterada a escolha automática de voz.
+
+## Atualização desta rodada
+
+- Traduzidas mensagens adicionais de `setup.py`, `dashboard/server.py`,
+  `actions/code_helper.py`, `actions/youtube_video.py`,
+  `actions/screen_processor.py`, `actions/computer_control.py`, `core/tts.py`
+  e `core/stt.py`.
+- Corrigidas duas indentações introduzidas durante a tradução do servidor do
+  painel; a compilação voltou a passar.
+- Verificação final atual: `compileall` passou e `providers._tests` resultou em
+  99 aprovados e 0 falhos.
 
 ## Estado da entrega
 

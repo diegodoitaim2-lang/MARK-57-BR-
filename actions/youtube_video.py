@@ -287,7 +287,7 @@ def _handle_play(parameters: dict, player) -> str:
         return "Please tell me what you'd like to watch, sir."
 
     if player:
-        player.write_log(f"[YouTube] Searching: {query}")
+        player.write_log(f"[YouTube] Pesquisando: {query}")
 
     print(f"[YouTube] 🔍 Scraping first non-Shorts video for: {query}")
 
@@ -323,7 +323,7 @@ def _handle_summarize(parameters: dict, player, speak) -> str:
         return "Could not extract video ID from that URL, sir."
 
     if player:
-        player.write_log(f"[YouTube] Summarizing: {url}")
+        player.write_log(f"[YouTube] Resumindo: {url}")
     if speak:
         speak("Fetching the transcript now, sir. One moment.")
 
@@ -361,7 +361,7 @@ def _handle_get_info(parameters: dict, player, speak) -> str:
         return "Could not extract video ID, sir."
 
     if player:
-        player.write_log(f"[YouTube] Getting info: {url}")
+        player.write_log(f"[YouTube] Obtendo informações: {url}")
 
     info = _scrape_video_info(video_id)
     if not info:
@@ -384,7 +384,7 @@ def _handle_trending(parameters: dict, player, speak) -> str:
     region = parameters.get("region", "TR").upper()
 
     if player:
-        player.write_log(f"[YouTube] Trending: {region}")
+        player.write_log(f"[YouTube] Em alta: {region}")
 
     trending = _scrape_trending(region=region, max_results=8)
     if not trending:
@@ -422,7 +422,7 @@ def youtube_video(
     action = params.get("action", "play").lower().strip()
 
     if player:
-        player.write_log(f"[YouTube] Action: {action}")
+        player.write_log(f"[YouTube] Ação: {action}")
     print(f"[YouTube] ▶️  Action: {action}  Params: {params}")
 
     handler = _ACTION_MAP.get(action)

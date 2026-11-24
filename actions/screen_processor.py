@@ -135,7 +135,7 @@ def _probe_camera(index: int, backend: int, warmup: int = 5) -> bool:
 def _detect_camera_index() -> int:
 
     backend = _cv2_backend()
-    print("[Vision] 🔍 Auto-detecting camera...")
+    print("[Visão] 🔍 Detectando câmera automaticamente...")
     for idx in range(6):
         if _probe_camera(idx, backend):
             print(f"[Vision] ✅ Camera found at index {idx}")
@@ -143,7 +143,7 @@ def _detect_camera_index() -> int:
             return idx
         print(f"[Vision] ⚠️  Camera index {idx}: no usable frame")
 
-    print("[Vision] ⚠️  No camera found — defaulting to index 0")
+    print("[Visão] ⚠️  Nenhuma câmera encontrada — usando o índice 0")
     _save_config_key("camera_index", 0)
     return 0
 

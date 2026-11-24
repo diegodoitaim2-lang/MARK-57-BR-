@@ -463,7 +463,7 @@ def _close_app(app_name: str, confirmed_index: int | None = None) -> str:
 def _screen_find(description: str) -> tuple[int, int] | None:
     api_key = _get_api_key()
     if not api_key:
-        print("[ComputerControl] ⚠️ No API key for screen_find")
+        print("[Controle do computador] ⚠️ Nenhuma chave de API para localizar na tela")
         return None
 
     try:

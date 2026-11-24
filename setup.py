@@ -119,10 +119,10 @@ def main() -> None:
             "    For Safari automation only: python -m playwright install webkit"
         )
 
-    print("\n✅ Setup complete!")
-    print("   1) Launch it:  python main.py")
-    print("   2) Paste your free Gemini API key when the setup screen appears.")
-    print("   3) (Optional) Enable 'Hey Jarvis' from ⚙ → WAKE WORD.")
+    print("\n✅ Configuração concluída!")
+    print("   1) Inicie:  python main.py")
+    print("   2) Cole sua chave Gemini gratuita quando a tela de configuração aparecer.")
+    print("   3) (Opcional) Ative 'Hey Jarvis' em ⚙ → PALAVRA DE ATIVAÇÃO.")
 
 
 if __name__ == "__main__":

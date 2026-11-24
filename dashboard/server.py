@@ -405,8 +405,8 @@ def _ensure_network_access(*ports: int) -> None:
         # ── ShellExecuteW: native UAC elevation (most reliable on Windows) ────
         # ShellExecuteW with verb "runas" always shows the UAC dialog regardless
         # of UAC level settings. Non-blocking — uvicorn is already running.
-        print("[Dashboard] One-time network setup required.")
-        print("[Dashboard] >>> A Windows security dialog will appear — click 'Yes' <<<")
+        print("[Painel] Configuração de rede necessária uma única vez.")
+        print("[Painel] >>> Uma janela de segurança do Windows aparecerá — clique em 'Sim' <<<")
         try:
             ret = ctypes.windll.shell32.ShellExecuteW(
                 None,       # hwnd  (no parent window)
@@ -434,20 +434,19 @@ def _ensure_network_access(*ports: int) -> None:
                 else:
                     print(f"[Dashboard] Network setup complete — "
                           f"{', '.join(str(pt) for pt in ports)} open.")
-                    print("[Dashboard] Refresh your phone browser to connect.")
+                print("[Painel] Atualize o navegador do celular para conectar.")
             else:
-                print("[Dashboard] Setup was not allowed.")
+                print("[Painel] A configuração não foi permitida.")
                 if blocked:
-                    print("[Dashboard] Your phone CANNOT reach the dashboard "
-                          "until this is done: Windows has block rules for "
+                    print("[Painel] Seu celular NÃO consegue acessar o painel "
+                          "até que isso seja corrigido: o Windows possui regras de bloqueio para "
                           + ", ".join(sorted({n for n, _ in blocked}))
-                          + " which override every allow rule.")
-                    print("[Dashboard] Either restart JARVIS and accept the "
-                          "prompt, or delete those rules in Windows Defender "
-                          "Firewall > Inbound Rules.")
+                          + " que substituem qualquer regra de permissão.")
+                    print("[Painel] Reinicie o JARVIS e aceite a janela, ou exclua essas regras em "
+                          "Firewall do Windows Defender > Regras de entrada.")
                 else:
-                    print("[Dashboard] Phone connections may fail until JARVIS "
-                          "is run as Administrator.")
+                    print("[Painel] As conexões do celular podem falhar até que o JARVIS "
+                          "seja executado como Administrador.")
         except Exception as e:
             print(f"[Dashboard] Firewall setup error: {e}")
         finally:
@@ -478,7 +477,7 @@ def _ensure_network_access(*ports: int) -> None:
             if py in listed.stdout:
                 return  # already allowed
 
-            print("[Dashboard] One-time network setup — enter your password in the macOS dialog.")
+            print("[Painel] Configuração de rede única — digite sua senha na janela do macOS.")
             subprocess.run(
                 ["osascript", "-e",
                  f'do shell script "{fw_ctl} --add {py} && {fw_ctl} --unblockapp {py}"'
@@ -603,8 +602,8 @@ def _ensure_certs() -> bool:
         from cryptography.hazmat.primitives.asymmetric import rsa
         from cryptography.x509.oid import NameOID
     except ImportError:
-        print("[Dashboard] cryptography not installed — serving over plain HTTP.")
-        print("[Dashboard] For HTTPS run:  pip install cryptography")
+        print("[Painel] cryptography não instalada — servindo por HTTP simples.")
+        print("[Painel] Para HTTPS, execute:  pip install cryptography")
         return False
 
     try:
@@ -1225,8 +1224,8 @@ class DashboardServer:
 
     async def serve(self) -> None:
         if not _DEPS_OK:
-            print("[Dashboard] fastapi/uvicorn not installed — dashboard disabled.")
-            print("[Dashboard] Run:  pip install fastapi 'uvicorn[standard]' cryptography")
+            print("[Painel] fastapi/uvicorn não instalados — painel desativado.")
+            print("[Painel] Execute:  pip install fastapi 'uvicorn[standard]' cryptography")
             return
 
         # Startup only CHECKS — see report_network_access for why it never
@@ -1308,5 +1307,5 @@ class DashboardServer:
         _probe.close()
 
         print(f"[Dashboard] {self.get_url()}")
-        print("[Dashboard] Press 'Remote Control' in JARVIS UI to get the QR code.")
+        print("[Painel] Pressione 'Controle remoto' na interface do JARVIS para obter o QR code.")
         await uvicorn.Server(cfg).serve()
