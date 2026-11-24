@@ -1,6 +1,6 @@
 # Pendências finais
 
-- Corrigir/diagnosticar certificado raiz usado pelo Python para OpenRouter.
+- Validar uma geração de conversa OpenRouter com o modelo gratuito selecionado.
 - Validar modelo OpenRouter gratuito, fallback e limites sem selecionar modelo pago.
 - Fazer teste físico de microfone, Whisper, Piper e interrupção.
 - Investigar API de sensores da AMD RX 570 sem inventar valores.

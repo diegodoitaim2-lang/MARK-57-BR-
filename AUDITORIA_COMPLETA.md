@@ -11,7 +11,7 @@ O Mark LVII não é um chatbot vazio: possui UI PyQt6, pipeline de voz/LLM, ferr
 | Área | Situação | Evidência / observação |
 |---|---|---|
 | Motor principal e UI | 1 — funcional | `main.py`, `gui/`, `ui.py` |
-| OpenRouter/OpenAI compatível | 3 — com defeito ambiental | código existe; execução local encontrou falha de certificado SSL |
+| OpenRouter/OpenAI compatível | 1 — validado após correção | cliente usa contexto sistema + certifi; catálogo retornou 441 modelos, incluindo o escolhido |
 | Catálogo/troca de modelos | 2 — incompleta | painel e presets existem; fallback por capacidade/limite precisa auditoria adicional |
 | Piper TTS Faber | 1 — validado | modelo oficial `pt_BR-faber-medium`, síntese local validada |
 | Voz Razor | 4 — ausente/não oficial | não consta no catálogo oficial do Piper; não será inventada |
@@ -32,4 +32,4 @@ O Mark LVII não é um chatbot vazio: possui UI PyQt6, pipeline de voz/LLM, ferr
 
 ## Testes da auditoria
 
-`python -m providers._tests`: 105 aprovados, 0 reprovados. `compileall` do projeto: aprovado. Piper: `probe()` e síntese Faber local aprovados. Teste de fala humana, GPU AMD, OpenRouter autenticado e automação visual real não são afirmados sem seus pré-requisitos.
+`python -m providers._tests`: 105 aprovados, 0 reprovados. `compileall` do projeto: aprovado. Piper: `probe()` e síntese Faber local aprovados. OpenRouter: conexão real ao catálogo validada com 441 modelos e 12 gratuitos. Teste de fala humana, GPU AMD e automação visual real não são afirmados sem seus pré-requisitos.
