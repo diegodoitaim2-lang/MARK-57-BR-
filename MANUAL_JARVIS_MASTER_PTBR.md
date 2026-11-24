@@ -7,3 +7,7 @@
 5. Não autorize ações destrutivas sem conferir o alvo e o resultado mostrado no log.
 
 O OpenRouter precisa de rede, certificado válido, modelo e chave. Piper/Whisper podem operar localmente depois que os modelos forem baixados.
+
+## Pacote Windows
+
+Após a preparação, o executável fica em `dist/JARVIS/JARVIS.exe`. O pacote não inclui `config/api_keys.json`, `memory/` nem credenciais. Na primeira execução, configure o provedor e deixe o aplicativo baixar os modelos locais necessários.

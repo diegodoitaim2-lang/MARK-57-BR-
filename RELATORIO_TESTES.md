@@ -14,6 +14,7 @@
 - Tarefas: teste isolado confirmou pausa e retomada preservando o checkpoint/status.
 - Atualizador: compilação aprovada; consulta remota não verificada neste ambiente e não alterou o worktree.
 - Auditoria final: `BUILD_WINDOWS.ps1` retornou código 0; Piper pronto, 9 perfis carregados e `main.py` iniciou processo real.
+- Pacote Windows: PyInstaller gerou `dist/JARVIS/JARVIS.exe`; o executável foi iniciado e encontrado como processo real.
 
 ## Não realizados
 
