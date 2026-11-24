@@ -1,13 +1,18 @@
 # Pendências finais
 
-- Validar uma geração de conversa OpenRouter com o modelo gratuito selecionado.
-- Validar modelo OpenRouter gratuito, fallback e limites sem selecionar modelo pago.
+- Validar uma geração de conversa OpenRouter com o modelo gratuito selecionado em ambiente de usuário.
+- Validar modelo OpenRouter gratuito, fallback e limites sem selecionar modelo pago em ambiente de usuário.
 - Fazer teste físico de microfone, Whisper, Piper e interrupção.
 - Investigar API de sensores da AMD RX 570 sem inventar valores.
 - Auditar permissões de cada ação e cobertura de cancelamento.
-- Implementar persistência/retomada de tarefas e aprendizado de procedimentos com aprovação.
-- Implementar atualização segura com backup e comparação.
+- Persistência/retomada de tarefas foi implementada; aprendizado de procedimentos com aprovação continua fora do escopo validado.
+- Atualização permanece somente leitura, com comparação; atualização automática segura com backup ainda não foi implementada.
 - Verificar a consulta do atualizador contra o GitHub em uma rede que permita a API; o módulo já falha explicitamente sem modificar arquivos.
-- Criar pacote/instalador Windows somente após estabilização.
-- Gerar executável PyInstaller é opcional e ainda depende da instalação/revisão manual do PyInstaller; o projeto atual é executado pelo ambiente virtual.
+- Pacote Windows PyInstaller foi criado e validado abrindo o executável; instalador MSI/Setup ainda não foi criado.
 - Fazer transcrição com fala humana ainda requer interação diante do microfone; o modelo local já foi carregado com sucesso.
+
+## Entregas verificadas nesta fase
+
+- `dist/JARVIS/JARVIS.exe` abre em processo real.
+- A voz `pt_BR-faber-medium` está incluída no pacote PyInstaller.
+- O pacote não inclui `config/api_keys.json`, `memory/routines.json` nem credenciais.

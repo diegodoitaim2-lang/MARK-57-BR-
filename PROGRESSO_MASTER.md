@@ -15,6 +15,7 @@
 - Tarefas: pausa e retomada adicionadas ao motor persistente e à ferramenta de tarefas.
 - Auditoria final executada: preparação Windows aprovada e aplicativo iniciado em processo real.
 - Áudio local: dispositivos detectados e modelo Whisper tiny inicializado em CPU/int8.
+- Empacotamento Windows: `dist/JARVIS/JARVIS.exe` gerado, iniciado em processo real e revisado com Piper Faber incluído.
 - Testes automatizados existentes: 105 aprovados, 0 reprovados.
 
 ## Percentual
