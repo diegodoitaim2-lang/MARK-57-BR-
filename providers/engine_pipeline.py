@@ -1159,7 +1159,7 @@ def _make(cfg: dict) -> PipelineEngine:
 
     llm = part("llm")
     if llm is None:
-        raise RuntimeError("the pipeline engine needs a language model")
+        raise RuntimeError("o pipeline precisa de um modelo de linguagem")
     return PipelineEngine(llm, part("stt"), part("tts"),
                           config=cfg.get("live_config"), log=cfg.get("log"))
 
@@ -1167,8 +1167,8 @@ def _make(cfg: dict) -> PipelineEngine:
 PROVIDER = {
     "id": "pipeline",
     "kind": "engine",
-    "label": "Local pipeline",
-    "hint": "Speech recognition, a language model and speech synthesis, assembled",
+    "label": "Pipeline próprio",
+    "hint": "Reconhecimento de fala, modelo de linguagem e síntese de voz combinados",
     "requires": (),
     "needs": (),        # its parts are chosen in the panel, not typed in
     "caps": {},         # taken from whatever fills its slots

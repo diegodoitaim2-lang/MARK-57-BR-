@@ -392,20 +392,20 @@ def _make(cfg: dict) -> SystemTTS:
 PROVIDER = {
     "id": "system_tts",
     "kind": "tts",
-    "label": "System voice",
-    "hint": "The voices already installed on this computer — nothing to download",
+    "label": "Voz do sistema",
+    "hint": "As vozes já instaladas neste computador — nada para baixar",
     "requires": (),
     "catalog": (
-        {"id": "system", "label": "This computer's own voices",
-         "note": "free · instant · nothing to download", "local": True,
+        {"id": "system", "label": "Voz deste computador",
+         "note": "grátis · instantânea · nada para baixar", "local": True,
          "values": {}},
     ),
     "needs": (
-        Field("voice", "Voice", kind="choice", choices=(), default="",
+        Field("voice", "Voz", kind="choice", choices=(), default="",
               required=False,
               hint="Empty uses the system default; the list is read from this "
                    "machine"),
-        Field("rate", "Speed", kind="number", default=0, required=False,
+        Field("rate", "Velocidade", kind="number", default=0, required=False,
               advanced=True,
               hint="-10 to 10, 0 is normal"),
     ),

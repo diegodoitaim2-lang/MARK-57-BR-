@@ -2390,7 +2390,7 @@ class Runtime:
         self.telegram.reply(chat, text, _assistant_name())
         self.state.set_last_brief_ts()
         self.state.add_activity("brief", text[:600])
-        self.log("SYS: briefing sent.")
+        self.log("SYS: resumo do dia enviado.")
         return text
 
     def record_monitor_changes(self, before: dict, after: dict) -> None:
@@ -2433,7 +2433,7 @@ class Runtime:
             tick += 1
             if self.state.desk_holds_telegram and not self.telegram.held_by_desk():
                 self.state.desk_holds_telegram = False
-                self.log("SYS: the computer went quiet — Telegram is back on the server.")
+                self.log("SYS: o computador ficou inativo — o Telegram voltou ao servidor.")
                 self.log(f"SYS: Telegram — {self.telegram.start()}")
             if tick % 6 == 0:
                 for c in self.state.expired_commands():
@@ -2444,7 +2444,7 @@ class Runtime:
     # ── the desktop's side ───────────────────────────────────────────────────
     def desktop_came_online(self, away_since: float | None) -> None:
         self.seen_once = True
-        self.log("SYS: the computer connected.")
+        self.log("SYS: o computador conectou.")
         if not away_since:
             return
         entries = self.state.activity_since(away_since)
@@ -2454,7 +2454,7 @@ class Runtime:
     def desktop_bye(self) -> dict:
         self.state.desktop_gone()
         self.state.desk_holds_telegram = False
-        self.log("SYS: the computer signed off — Telegram is back on the server.")
+        self.log("SYS: o computador desconectou — o Telegram voltou ao servidor.")
 
         def resume():
             time.sleep(3)
@@ -2470,8 +2470,8 @@ class Runtime:
         self.state.desk_holds_telegram = True
         self.state.hold_since = time.monotonic()
         released = self.telegram.stop(wait=40)
-        self.log("SYS: the computer took over Telegram." if released
-                 else "SYS: Telegram did not stop in time.")
+        self.log("SYS: o computador assumiu o Telegram." if released
+                 else "SYS: o Telegram não parou a tempo.")
         return {"released": released}
 
     def set_tz(self, minutes) -> None:

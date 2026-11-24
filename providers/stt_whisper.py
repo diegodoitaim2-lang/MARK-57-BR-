@@ -120,16 +120,16 @@ class WhisperSTT:
                 return self._model
             if find_spec("faster_whisper") is None:
                 raise RuntimeError(
-                    "faster-whisper is not installed — install it from the "
-                    "providers panel, or with: pip install faster-whisper")
+                    "faster-whisper não está instalado — instale pelo "
+                    "painel de provedores ou com: pip install faster-whisper")
             if log:
-                log(f"SYS: loading the {self.model_name} speech model "
-                    f"(the first time also downloads it)")
+                log(f"SYS: carregando o modelo de fala {self.model_name} "
+                    f"(na primeira vez ele também será baixado)")
             # Loading is slow the first time — it downloads the model — and
             # blocking, so it happens in a thread like the recognition itself.
             self._model, took = await asyncio.to_thread(self._load_blocking)
             if log:
-                log(f"SYS: speech model ready in {took:.1f}s "
+                log(f"SYS: modelo de fala pronto em {took:.1f}s "
                     f"({self.device}, {self._compute_type()}, "
                     f"{_threads()} threads)")
             return self._model
@@ -302,7 +302,7 @@ PROVIDER = {
     "id": "whisper",
     "kind": "stt",
     "label": "Whisper",
-    "hint": "On this machine with faster-whisper, or through a transcription API",
+    "hint": "Neste computador com faster-whisper ou por uma API de transcrição",
     # Neither backend's dependency is required to LIST this provider — httpx is
     # always present, and faster-whisper is only needed once "local" is chosen.
     # Reporting it as unavailable would hide the API backend, which needs
@@ -312,37 +312,37 @@ PROVIDER = {
     # Hearing, named the way somebody choosing it would name it. The local entry
     # is first and is the one that needs no account, no key and no connection.
     "catalog": (
-        {"id": "local", "label": "Whisper on this computer",
-         "note": "free · private · runs on the CPU", "local": True,
+        {"id": "local", "label": "Whisper neste computador",
+         "note": "grátis · privado · executado na CPU", "local": True,
          "values": {"backend": "local", "base_url": "", "api_key": ""}},
         {"id": "groq", "label": "Groq Whisper",
-         "note": "cloud · very fast · free tier", "local": False,
+         "note": "nuvem · muito rápido · plano gratuito", "local": False,
          "values": {"backend": "api", "model": "whisper-large-v3-turbo",
                     "base_url": "https://api.groq.com/openai/v1"}},
         {"id": "openai", "label": "OpenAI Whisper",
-         "note": "cloud · needs a key", "local": False,
+         "note": "nuvem · precisa de uma chave", "local": False,
          "values": {"backend": "api", "model": "whisper-1",
                     "base_url": "https://api.openai.com/v1"}},
     ),
     "needs": (
-        Field("backend", "Where it runs", kind="choice",
+        Field("backend", "Onde é executado", kind="choice",
               choices=("local", "api"), default="local",
-              hint="local = on this machine, nothing leaves it"),
-        Field("model", "Model", kind="choice", choices=MODELS,
+              hint="local = neste computador, nada sai dele"),
+        Field("model", "Modelo", kind="choice", choices=MODELS,
               default=DEFAULT_MODEL,
-              hint="base is the fast default; small is more accurate and slower"),
-        Field("device", "Processor", kind="choice", choices=("cpu", "cuda"),
+              hint="base é o padrão rápido; small é mais preciso e mais lento"),
+        Field("device", "Processador", kind="choice", choices=("cpu", "cuda"),
               default="cpu", required=False, advanced=True,
-              hint="CPU is the default and needs no graphics card"),
-        Field("language", "Language", default="", required=False, advanced=True,
-              hint="Leave empty to detect it every time — the right setting "
-                   "unless you only ever speak one language"),
-        Field("base_url", "API address", default="", required=False,
-              hint="Only for the api backend, e.g. https://api.groq.com/openai/v1"),
-        Field("api_key", "API key", kind="secret", default="", required=False),
-        Field("download_root", "Model folder", kind="path", default="",
+              hint="CPU é o padrão e não precisa de placa de vídeo"),
+        Field("language", "Idioma", default="", required=False, advanced=True,
+              hint="Deixe vazio para detectar sempre — a opção certa "
+                   "a menos que você fale apenas um idioma"),
+        Field("base_url", "Endereço da API", default="", required=False,
+              hint="Somente para o modo API, por exemplo https://api.groq.com/openai/v1"),
+        Field("api_key", "Chave de API", kind="secret", default="", required=False),
+        Field("download_root", "Pasta do modelo", kind="path", default="",
               required=False, advanced=True,
-              hint="Leave empty for the usual cache in your home folder"),
+              hint="Deixe vazio para usar o cache padrão da sua pasta pessoal"),
     ),
     "caps": {},
     "factory": _make,

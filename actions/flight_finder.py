@@ -317,7 +317,7 @@ def flight_finder(parameters: dict, player=None, speak=None) -> str:
     return_date = _parse_date(return_raw) if return_raw else None
 
     if player:
-        player.write_log(f"[FlightFinder] {origin} → {destination} on {date}")
+        player.write_log(f"[Busca de voos] {origin} → {destination} em {date}")
 
     if speak:
         speak(f"Searching flights from {origin} to {destination} on {date}, sir.")

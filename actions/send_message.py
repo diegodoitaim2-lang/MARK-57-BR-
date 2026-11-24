@@ -386,7 +386,7 @@ def _send_and_report(player, platform: str, receiver: str,
     # showing through, and it was reported as exactly that.
     print(f"[SendMessage] {'✅' if verified else '⚠️'} {result[:160]}")
     if player and outcome.is_problem(result):
-        player.write_log(f"[msg] could not confirm the message to {receiver} — "
+        player.write_log(f"[msg] não foi possível confirmar a mensagem para {receiver} — "
                          f"see the terminal")
 
     if verified:
