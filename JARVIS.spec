@@ -1,8 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 
 _qt_datas, _qt_binaries, _qt_hiddenimports = collect_all('PyQt6')
+_piper_datas, _piper_binaries, _piper_hiddenimports = collect_all('piper')
+_whisper_datas, _whisper_binaries, _whisper_hiddenimports = collect_all('faster_whisper')
+_piper_espeak = Path('.venv/Lib/site-packages/piper/espeak-ng-data')
 _provider_hiddenimports = [
     'providers.llm_openai',
     'providers.stt_whisper',
@@ -18,9 +22,9 @@ _provider_hiddenimports = [
 a = Analysis(
     ['main.py'],
     pathex=[],
-    binaries=_qt_binaries,
-    datas=_qt_datas + [('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices')],
-    hiddenimports=_qt_hiddenimports + _provider_hiddenimports,
+    binaries=_qt_binaries + _piper_binaries + _whisper_binaries,
+    datas=_qt_datas + _piper_datas + _whisper_datas + [('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices'), (str(_piper_espeak), 'piper/espeak-ng-data')],
+    hiddenimports=_qt_hiddenimports + _piper_hiddenimports + _whisper_hiddenimports + _provider_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
