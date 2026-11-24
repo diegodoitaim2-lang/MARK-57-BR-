@@ -3,6 +3,16 @@
 from PyInstaller.utils.hooks import collect_all
 
 _qt_datas, _qt_binaries, _qt_hiddenimports = collect_all('PyQt6')
+_provider_hiddenimports = [
+    'providers.llm_openai',
+    'providers.stt_whisper',
+    'providers.tts_piper',
+    'providers.tts_system',
+    'providers.tts_elevenlabs',
+    'providers.engine_pipeline',
+    'piper',
+    'faster_whisper',
+]
 
 
 a = Analysis(
@@ -10,7 +20,7 @@ a = Analysis(
     pathex=[],
     binaries=_qt_binaries,
     datas=_qt_datas + [('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices')],
-    hiddenimports=_qt_hiddenimports,
+    hiddenimports=_qt_hiddenimports + _provider_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
