@@ -23,7 +23,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=_qt_binaries + _piper_binaries + _whisper_binaries,
-    datas=_qt_datas + _piper_datas + _whisper_datas + [('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices'), (str(_piper_espeak), 'piper/espeak-ng-data')],
+    datas=_qt_datas + _piper_datas + _whisper_datas + [('actions', 'actions'), ('plugins', 'plugins'), ('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices'), (str(_piper_espeak), 'piper/espeak-ng-data')],
     hiddenimports=_qt_hiddenimports + _piper_hiddenimports + _whisper_hiddenimports + _provider_hiddenimports,
     hookspath=[],
     hooksconfig={},
