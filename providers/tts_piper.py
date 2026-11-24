@@ -222,7 +222,7 @@ def download(voice: str, log=None) -> Path:
     if target.exists():
         return target
     if log:
-        log(f"SYS: downloading the {voice} voice (about 60 MB, once)")
+        log(f"SYS: baixando a voz {voice} (cerca de 60 MB, uma vez)")
     t0 = time.monotonic()
     partial = _VOICE_DIR / ".partial"
     shutil.rmtree(partial, ignore_errors=True)
@@ -246,7 +246,7 @@ def download(voice: str, log=None) -> Path:
     finally:
         shutil.rmtree(partial, ignore_errors=True)
     if log:
-        log(f"SYS: {voice} downloaded in {time.monotonic() - t0:.1f}s")
+        log(f"SYS: {voice} baixada em {time.monotonic() - t0:.1f}s")
     return target
 
 
@@ -255,7 +255,9 @@ def download(voice: str, log=None) -> Path:
 # ─────────────────────────────────────────────────────────────────────────────
 class PiperTTS:
     def __init__(self, cfg: dict):
-        self.voice = (cfg.get("voice") or "").strip()
+        # Official Brazilian Portuguese default; the settings panel can still
+        # switch to any other voice present in the Piper catalog.
+        self.voice = (cfg.get("voice") or "pt_BR-faber-medium").strip()
         # Follow the language the user spoke, when a voice for it is on disk.
         self.follow = str(cfg.get("follow_language", "1")) not in ("", "0",
                                                                    "False",
@@ -293,7 +295,7 @@ class PiperTTS:
             # happen — a voice changed mid-session, or the language followed to
             # one that is not here yet — and a five-second wait is a better
             # answer than silence.
-            self._log(f"SYS: fetching the {voice} voice (about 60 MB, once)")
+            self._log(f"SYS: buscando a voz {voice} (cerca de 60 MB, uma vez)")
             download(voice, self._log)
         loaded = PiperVoice.load(path)
         with _voice_lock:
@@ -355,10 +357,10 @@ class PiperTTS:
             # One tiny synthesis: the first call also builds ONNX's internal
             # buffers, and paying that here is the whole point of a warm-up.
             await asyncio.to_thread(self._synth, model, "ok")
-            self._log(f"SYS: voice ready in {time.monotonic() - t0:.1f}s "
+            self._log(f"SYS: voz pronta em {time.monotonic() - t0:.1f}s "
                       f"({self.voice}, {rate} Hz)")
         except Exception as e:
-            self._log(f"SYS: voice not ready - {type(e).__name__}: {str(e)[:100]}")
+            self._log(f"SYS: voz não pronta - {type(e).__name__}: {str(e)[:100]}")
 
     # -- the contract -------------------------------------------------------
     async def speak(self, text: str, voice: str = "",
@@ -486,7 +488,7 @@ def prepare(values: dict, report=None) -> None:
         t0 = time.monotonic()
         download(voice)
         if report:
-            report(True, f"{voice} downloaded in {time.monotonic() - t0:.1f}s.")
+            report(True, f"{voice} baixada em {time.monotonic() - t0:.1f}s.")
     except Exception as e:
         if report:
             report(False, f"{type(e).__name__}: {str(e)[:120]}")

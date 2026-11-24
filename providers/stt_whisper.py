@@ -334,9 +334,8 @@ PROVIDER = {
         Field("device", "Processador", kind="choice", choices=("cpu", "cuda"),
               default="cpu", required=False, advanced=True,
               hint="CPU é o padrão e não precisa de placa de vídeo"),
-        Field("language", "Idioma", default="", required=False, advanced=True,
-              hint="Deixe vazio para detectar sempre — a opção certa "
-                   "a menos que você fale apenas um idioma"),
+        Field("language", "Idioma", default="pt_BR", required=False, advanced=True,
+              hint="pt_BR ativa o reconhecimento de português brasileiro; deixe vazio para detectar automaticamente"),
         Field("base_url", "Endereço da API", default="", required=False,
               hint="Somente para o modo API, por exemplo https://api.groq.com/openai/v1"),
         Field("api_key", "Chave de API", kind="secret", default="", required=False),
