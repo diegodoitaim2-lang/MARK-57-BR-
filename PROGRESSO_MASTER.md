@@ -13,6 +13,7 @@
 - Subagentes: perfis especializados adicionados ao motor de tarefas sem duplicar infraestrutura.
 - Proatividade: janela silenciosa configurável adicionada ao gate de mensagens espontâneas.
 - Tarefas: pausa e retomada adicionadas ao motor persistente e à ferramenta de tarefas.
+- Auditoria final executada: preparação Windows aprovada e aplicativo iniciado em processo real.
 - Testes automatizados existentes: 105 aprovados, 0 reprovados.
 
 ## Percentual

@@ -9,3 +9,4 @@
 - Implementar atualização segura com backup e comparação.
 - Verificar a consulta do atualizador contra o GitHub em uma rede que permita a API; o módulo já falha explicitamente sem modificar arquivos.
 - Criar pacote/instalador Windows somente após estabilização.
+- Gerar executável PyInstaller é opcional e ainda depende da instalação/revisão manual do PyInstaller; o projeto atual é executado pelo ambiente virtual.
