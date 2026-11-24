@@ -95,9 +95,9 @@ class ProvidersOverlay(_HudOverlay):
     # Which provider fills each slot, and what the slot is FOR — in the words
     # somebody configuring it would use, not the words the code uses.
     _SLOTS = (
-        ("stt", "①", "HEARING",  "turns what you say into words"),
-        ("llm", "②", "THINKING", "understands, decides, uses your tools"),
-        ("tts", "③", "SPEAKING", "reads the answer out loud"),
+        ("stt", "①", "OUVIR",  "transforma o que você diz em palavras"),
+        ("llm", "②", "PENSAR", "entende, decide e usa suas ferramentas"),
+        ("tts", "③", "FALAR", "lê a resposta em voz alta"),
     )
 
     def __init__(self, parent=None):
@@ -161,7 +161,7 @@ class ProvidersOverlay(_HudOverlay):
         outer.addWidget(title)
 
         sub = QLabel("Escolha o que alimenta a conversa. "
-                     "Gemini is the default and needs nothing set up here.")
+                     "Gemini é o padrão e não precisa de configuração aqui.")
         sub.setWordWrap(True)
         sub.setFont(hud_font(8))
         sub.setStyleSheet(f"color: {C.TEXT_DIM}; background: transparent;")
@@ -175,14 +175,14 @@ class ProvidersOverlay(_HudOverlay):
         cards = QHBoxLayout(); cards.setSpacing(10)
         self._card_gemini = self._mode_card(
             "☁  GEMINI LIVE",
-            "One connection carries your voice, its voice, the transcript and "
-            "the tools together. The fastest option — about half a second to "
-            "the first word.",
+            "Uma conexão reúne sua voz, a voz dele, a transcrição e as "
+            "ferramentas. É a opção mais rápida — cerca de meio segundo até "
+            "a primeira palavra.",
             "gemini")
         self._card_local = self._mode_card(
-            "🖥  MY OWN SETUP",
-            "Your choice of hearing, thinking and speaking. Can run entirely on "
-            "this computer, with nothing leaving it. Slower: 1.5 to 4 seconds.",
+            "🖥  MINHA CONFIGURAÇÃO",
+            "Você escolhe como ouvir, pensar e falar. Pode rodar inteiramente "
+            "neste computador, sem enviar nada. Mais lento: 1,5 a 4 segundos.",
             "pipeline")
         cards.addWidget(self._card_gemini)
         cards.addWidget(self._card_local)

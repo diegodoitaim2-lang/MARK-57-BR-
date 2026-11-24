@@ -441,7 +441,7 @@ class _DropCanvas(QWidget):
         p.setFont(px_font(11, QFont.Weight.DemiBold, spacing=1.4))
         p.setPen(QPen(qcol(C.TEXT) if hover else qcol(C.TEXT_MED)))
         p.drawText(QRectF(36, 0, W - 44, H), Qt.AlignmentFlag.AlignVCenter,
-                   p.fontMetrics().elidedText("DROP A FILE OR FOLDER  ·  OR CLICK",
+                   p.fontMetrics().elidedText("SOLTE UM ARQUIVO OU PASTA  ·  OU CLIQUE",
                                               Qt.TextElideMode.ElideRight, int(W - 44)))
 
     def _paint_drag_over(self, p, W, H):
@@ -513,7 +513,7 @@ class _CameraPreview(QWidget):
         lay.setSpacing(4)
 
         hdr = QHBoxLayout()
-        title = QLabel("◈  VISUAL INPUT")
+        title = QLabel("◈  ENTRADA VISUAL")
         title.setFont(hud_font(7, QFont.Weight.Bold))
         title.setStyleSheet(f"color: {C.PRI}; background: transparent;")
         hdr.addWidget(title)
@@ -1001,6 +1001,10 @@ class StateChip(QWidget):
 
     _COLOURS = {"LISTENING": "GREEN", "SPEAKING": "ACC", "THINKING": "ACC2",
                 "PROCESSING": "ACC2", "MUTED": "MUTED_C"}
+    _LABELS = {"INITIALISING": "INICIALIZANDO", "LISTENING": "OUVINDO",
+               "SPEAKING": "FALANDO", "THINKING": "PENSANDO",
+               "PROCESSING": "PROCESSANDO", "MUTED": "SILENCIADO",
+               "SLEEPING": "DORMINDO"}
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -1033,8 +1037,9 @@ class StateChip(QWidget):
         p.drawEllipse(QPointF(22, H / 2), 3.5, 3.5)
         p.setFont(px_font(12, QFont.Weight.DemiBold, spacing=2.6))
         p.setPen(QPen(col))
+        label = self._LABELS.get(self._state, self._state)
         p.drawText(QRectF(38, 0, W - 44, H), Qt.AlignmentFlag.AlignVCenter,
-                   p.fontMetrics().elidedText(self._state, Qt.TextElideMode.ElideRight, int(W - 44)))
+                   p.fontMetrics().elidedText(label, Qt.TextElideMode.ElideRight, int(W - 44)))
         p.end()
 
 
