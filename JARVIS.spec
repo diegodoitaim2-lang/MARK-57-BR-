@@ -1,12 +1,16 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from PyInstaller.utils.hooks import collect_all
+
+_qt_datas, _qt_binaries, _qt_hiddenimports = collect_all('PyQt6')
+
 
 a = Analysis(
     ['main.py'],
     pathex=[],
-    binaries=[],
-    datas=[('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices')],
-    hiddenimports=[],
+    binaries=_qt_binaries,
+    datas=_qt_datas + [('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices')],
+    hiddenimports=_qt_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
