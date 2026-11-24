@@ -10,6 +10,7 @@
 - Memória: teste isolado confirmou bloqueio de segredo, feedback incorreto e exclusão solicitada.
 - Agentes: 9 perfis Markdown carregados pelo mesmo motor, todos com ferramentas válidas.
 - Proatividade: horário silencioso configurável carregado e avaliado pelo gate de disparo.
+- Segurança estrutural: perfis de tarefas carregados sem ferramentas fora da allowlist; compilação do carregador de ações aprovada.
 
 ## Não realizados
 
