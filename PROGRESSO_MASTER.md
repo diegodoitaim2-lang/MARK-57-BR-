@@ -11,6 +11,7 @@
 - Compatibilidade: RX 570 identificada por WMI; disco e tráfego de rede incluídos no diagnóstico.
 - Memória: exclusão e feedback expostos ao agente, com bloqueio de credenciais óbvias.
 - Subagentes: perfis especializados adicionados ao motor de tarefas sem duplicar infraestrutura.
+- Proatividade: janela silenciosa configurável adicionada ao gate de mensagens espontâneas.
 - Testes automatizados existentes: 105 aprovados, 0 reprovados.
 
 ## Percentual

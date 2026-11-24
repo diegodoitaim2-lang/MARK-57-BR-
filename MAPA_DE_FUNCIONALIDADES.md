@@ -16,6 +16,7 @@ Legenda: **F** funcional/validado; **P** parcial; **D** defeito conhecido; **N**
 | Tarefas em segundo plano | P |
 | Subagentes | P — 9 perfis carregados pelo mesmo motor; coordenação uniforme ainda não comprovada |
 | Proatividade | P |
+| Horário silencioso proativo | F — padrão 23:00–07:00, configurável em `api_keys.json` |
 | Hardware AMD avançado | N |
 | Aprendizado de procedimentos | A/P — rotinas existem, gravação segura ainda não |
 | Atualização com merge seguro | A |
