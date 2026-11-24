@@ -62,7 +62,7 @@ from ui import JarvisUI
 from memory.memory_manager import (
     load_memory, update_memory, format_memory_for_prompt,
     save_session_summary, pop_last_session,
-    search_memory, set_trim_notifier,
+    search_memory, set_trim_notifier, forget_memory, feedback_memory,
 )
 
 # The file-backed tools (open_app, web_search, browser_control, …) are no longer
@@ -523,6 +523,34 @@ TOOL_DECLARATIONS = [
                 },
             },
             "required": [],
+        },
+    },
+    {
+        "name": "forget_memory",
+        "description": (
+            "Remove a stored personal fact only when the user asks you to forget, "
+            "delete or correct it. Never delete memory merely because it is old."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "category": {"type": "STRING", "description": "Memory category"},
+                "key": {"type": "STRING", "description": "Exact stored key"},
+            },
+            "required": ["category", "key"],
+        },
+    },
+    {
+        "name": "feedback_memory",
+        "description": "Record whether a remembered fact was correct or incorrect after the user gives feedback.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "category": {"type": "STRING"},
+                "key": {"type": "STRING"},
+                "correct": {"type": "BOOLEAN"},
+            },
+            "required": ["category", "key", "correct"],
         },
     },
     {
@@ -1593,6 +1621,21 @@ class JarvisLive:
                 id=fc.id, name=name,
                 response={"result": "ok", "silent": True}
             )
+
+        if name == "forget_memory":
+            result = forget_memory(args.get("key", ""), args.get("category", "notes"))
+            if not self.ui.muted:
+                self.ui.set_state("LISTENING")
+            return types.FunctionResponse(id=fc.id, name=name,
+                                          response={"result": result})
+
+        if name == "feedback_memory":
+            result = feedback_memory(args.get("key", ""), args.get("category", "notes"),
+                                     bool(args.get("correct", False)))
+            if not self.ui.muted:
+                self.ui.set_state("LISTENING")
+            return types.FunctionResponse(id=fc.id, name=name,
+                                          response={"result": result})
 
         loop   = asyncio.get_event_loop()
         result = "Done."

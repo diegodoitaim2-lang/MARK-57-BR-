@@ -9,6 +9,7 @@
 - Reator circular: implementado e validado por compilação.
 - OpenRouter: conexão TLS e catálogo validados; 441 modelos encontrados, 12 gratuitos.
 - Compatibilidade: RX 570 identificada por WMI; disco e tráfego de rede incluídos no diagnóstico.
+- Memória: exclusão e feedback expostos ao agente, com bloqueio de credenciais óbvias.
 - Testes automatizados existentes: 105 aprovados, 0 reprovados.
 
 ## Percentual

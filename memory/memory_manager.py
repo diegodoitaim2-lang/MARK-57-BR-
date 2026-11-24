@@ -16,6 +16,9 @@ BASE_DIR         = get_base_dir()
 MEMORY_PATH      = BASE_DIR / "memory" / "long_term.json"
 _lock            = Lock()
 MAX_VALUE_LENGTH = 380
+_SENSITIVE_VALUE = re.compile(
+    r"(?i)(api[_ -]?key|token|password|senha|secret|credential|bearer\s+sk-|sk-[a-z0-9_-]{12,})"
+)
 
 # ── Why there are two very different numbers here ────────────────────────────
 #
@@ -148,6 +151,9 @@ def _recursive_update(target: dict, updates: dict) -> bool:
                 changed = True
         else:
             new_val  = _truncate_value(str(value["value"] if isinstance(value, dict) else value))
+            if _SENSITIVE_VALUE.search(new_val):
+                print(f"[Memory] Refused sensitive value for {key}")
+                continue
             entry    = {"value": new_val, "updated": datetime.now().strftime("%Y-%m-%d")}
             existing = target.get(key, {})
             if not isinstance(existing, dict) or existing.get("value") != new_val:
@@ -421,6 +427,19 @@ def forget(key: str, category: str = "notes") -> str:
 
 
 forget_memory = forget
+
+
+def feedback_memory(key: str, category: str = "notes", correct: bool = True) -> str:
+    """Record user feedback without changing the remembered fact silently."""
+    memory = load_memory()
+    entry = (memory.get(category, {}) or {}).get(key)
+    if not isinstance(entry, dict) or not entry.get("value"):
+        return f"Not found: {category}/{key}"
+    entry["feedback"] = "correct" if correct else "incorrect"
+    entry["feedback_date"] = datetime.now().strftime("%Y-%m-%d")
+    memory[category][key] = entry
+    save_memory(memory)
+    return f"Feedback recorded: {category}/{key} = {entry['feedback']}"
 
 
 # ── Session memory ─────────────────────────────────────────────────────────────
