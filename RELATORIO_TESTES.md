@@ -8,6 +8,7 @@
 - OpenRouter `/models`: conexão real validada, 441 modelos retornados; modelo configurado encontrado; 12 modelos marcados como gratuitos.
 - Hardware: WMI confirmou Radeon RX 570 Series, 4.095 MB e driver/status; telemetria de carga/temperatura não foi falsificada.
 - Memória: teste isolado confirmou bloqueio de segredo, feedback incorreto e exclusão solicitada.
+- Agentes: 9 perfis Markdown carregados pelo mesmo motor, todos com ferramentas válidas.
 
 ## Não realizados
 

@@ -14,7 +14,7 @@ Legenda: **F** funcional/validado; **P** parcial; **D** defeito conhecido; **N**
 | Visão e tela | P |
 | Controle de arquivos/aplicativos | P |
 | Tarefas em segundo plano | P |
-| Subagentes | P |
+| Subagentes | P — 9 perfis carregados pelo mesmo motor; coordenação uniforme ainda não comprovada |
 | Proatividade | P |
 | Hardware AMD avançado | N |
 | Aprendizado de procedimentos | A/P — rotinas existem, gravação segura ainda não |
