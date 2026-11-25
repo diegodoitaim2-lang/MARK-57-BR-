@@ -1643,7 +1643,7 @@ class MainWindow(QMainWindow):
         viewer.setReadOnly(True)
         viewer.setFont(px_font(11, mono=True))
         viewer.setStyleSheet(
-            f"QTextEdit {{ background: {C.DARKER}; color: {C.TEXT}; "
+            f"QTextEdit {{ background: {getattr(C, 'DARKER', C.BG)}; color: {C.TEXT};"
             f"border: 1px solid {C.BORDER_B}; }}")
         viewer.setPlainText(self._system_log.toPlainText())
         lay.addWidget(viewer)
