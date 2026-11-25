@@ -1954,7 +1954,16 @@ class JarvisLive:
                     await asyncio.sleep(0.1)
         except Exception as e:
             print(f"[JARVIS] ❌ Mic: {e}")
-            raise
+            # A missing/blocked microphone must not tear down the whole
+            # conversation TaskGroup.  Previously PortAudio errors here caused
+            # the session to reconnect every few seconds, producing repeated
+            # "JARVIS online" messages and making text replies unreliable.
+            self.ui.write_log(
+                "ERR: Microfone indisponível — a conversa continua por texto. "
+                "Selecione outro dispositivo em Dispositivos de Áudio."
+            )
+            while True:
+                await asyncio.sleep(10)
 
     async def _flush_pending_vision(self) -> bool:
         """Send a captured frame immediately after its tool response.
