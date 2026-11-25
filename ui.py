@@ -104,6 +104,13 @@ class JarvisUI:
         self._app.setStyle("Fusion")
         self._win = MainWindow(face_path)
         self.root = _RootShim(self._app)
+        # Several worker tasks can report the same connection state while a
+        # session is being rebuilt. Keep the communication panel useful: an
+        # identical system line inside this short window is one event, not a
+        # new message the user needs to read repeatedly.
+        self._log_guard = threading.Lock()
+        self._last_log_line = ""
+        self._last_log_at = 0.0
         self._win.show()
 
     @property
@@ -256,6 +263,13 @@ class JarvisUI:
         self._win._state_sig.emit(state)
 
     def write_log(self, text: str):
+        line = str(text or "").strip()
+        now = time.monotonic()
+        with self._log_guard:
+            if line == self._last_log_line and now - self._last_log_at < 8.0:
+                return
+            self._last_log_line = line
+            self._last_log_at = now
         self._win._log_sig.emit(text)
 
     def wait_for_api_key(self):
