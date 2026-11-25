@@ -606,12 +606,12 @@ class ProvidersOverlay(_HudOverlay):
         else:
             w, lay = self._box([])
             lay.addWidget(self._label(
-                "Nothing to set up. Your voice goes to Gemini and comes back as "
-                "speech over one connection, with the transcript and every tool "
-                "call on the same wire.", 8, C.TEXT_DIM))
+                "Nada para configurar. Sua voz vai para o Gemini e volta como "
+                "fala pela mesma conexão, com a transcrição e todas as ferramentas "
+                "no mesmo canal.", 8, C.TEXT_DIM))
             lay.addWidget(self._label(
-                "Pick MY OWN SETUP above to run it on your own machine, or "
-                "through another company's model.", 7, C.TEXT_DIM))
+                "Escolha MINHA CONFIGURAÇÃO acima para executar no seu computador "
+                "ou usar o modelo de outra empresa.", 7, C.TEXT_DIM))
             self._body_lay.addWidget(w)
 
         self._body_lay.addWidget(self._sidecar_box_widget())
@@ -827,7 +827,7 @@ class ProvidersOverlay(_HudOverlay):
         QTimer.singleShot(0, self._rebuild_body)
 
     def _sidecar_box_widget(self) -> QWidget:
-        head = self._label("⚡  BACKGROUND REQUESTS", 9, C.PRI, bold=True)
+        head = self._label("⚡  SOLICITAÇÕES EM SEGUNDO PLANO", 9, C.PRI, bold=True)
         w, lay = self._box([head])
         lay.addWidget(self._label(
             "Reading a document, looking at your screen, writing code — the "
@@ -914,14 +914,14 @@ class ProvidersOverlay(_HudOverlay):
 
         if not sid:
             lay.addWidget(self._label(
-                "Code is written by whatever answers background requests above.",
+                "O código é escrito pelo modelo escolhido nas solicitações em segundo plano.",
                 7, C.TEXT_DIM))
         elif sid == self._sidecar:
             lay.addWidget(self._label(
-                "Uses the settings under BACKGROUND REQUESTS.", 7, C.TEXT_DIM))
+                "Usa as configurações de SOLICITAÇÕES EM SEGUNDO PLANO.", 7, C.TEXT_DIM))
         elif self._mode == "pipeline" and sid == self._pipe.get("llm"):
             lay.addWidget(self._label(
-                "Uses the model you chose for ② THINKING.", 7, C.TEXT_DIM))
+                "Usa o modelo escolhido em ② PENSAR.", 7, C.TEXT_DIM))
         else:
             self._fields_into(lay, "llm", sid)
         return w
@@ -947,22 +947,22 @@ class ProvidersOverlay(_HudOverlay):
     def _update_footer(self) -> None:
         if self._mode != "pipeline":
             self._footer.setText(
-                "Gemini Live. Nothing on this panel changes the conversation.")
+                "Gemini Live. Nada neste painel altera a conversa.")
             return
         missing = [name for slot, _n, name, _w in self._SLOTS
                    if not self._pipe.get(slot)]
         if "THINKING" in missing:
             self._footer.setText(
-                "⚠  ② THINKING is not set — without it the assistant falls back "
-                "to Gemini Live and says so in the log.")
+                "⚠  ② PENSAR não está configurado — sem ele, o assistente usa "
+                "o Gemini Live e informa isso no registro.")
         elif missing:
             words = " and ".join(f"{m.lower()}" for m in missing)
             self._footer.setText(
-                f"Only {words} is missing — it will run, but you will type "
-                f"instead of speak, or read instead of listen.")
+                f"Falta apenas {words} — o sistema funcionará, mas você terá que "
+                f"digitar em vez de falar ou ler em vez de ouvir.")
         else:
             self._footer.setText(
-                "All three set. SAVE & APPLY reconnects; the conversation is kept.")
+                "Os três estão configurados. SALVAR E APLICAR reconecta e mantém a conversa.")
 
     # ── actions ──────────────────────────────────────────────────────────────
     def _live_choices(self, pid: str, key: str) -> tuple:
@@ -1045,7 +1045,7 @@ class ProvidersOverlay(_HudOverlay):
             inst = self._registry.build(pid, values)
             probe = getattr(inst, "probe", None)
             if probe is None:
-                self._say(pid, "Nothing to check for this one.", C.TEXT_DIM)
+                self._say(pid, "Nada para testar neste provedor.", C.TEXT_DIM)
                 return
             ok, msg = probe()
         except Exception as e:
@@ -1074,7 +1074,7 @@ class ProvidersOverlay(_HudOverlay):
             elif hasattr(inst, "voices"):
                 items, key = list(inst.voices()), "voice_id"
             else:
-                self._say(pid, "Nothing to list for this one.", C.TEXT_DIM)
+                self._say(pid, "Nada para listar neste provedor.", C.TEXT_DIM)
                 return
         except Exception as e:
             self._say(pid, f"✕  {type(e).__name__}: {str(e)[:150]}", C.RED)

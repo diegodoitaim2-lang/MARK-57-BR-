@@ -1318,11 +1318,11 @@ class MainWindow(QMainWindow):
     def _refresh_status_strip(self) -> None:
         if not hasattr(self, "_status_strip"):
             return
-        mic = ("MIC · MUTED", "MUTED_C") if self._muted else ("MIC · LIVE", "GREEN")
+        mic = ("MIC · SILENCIADO", "MUTED_C") if self._muted else ("MIC · ATIVO", "GREEN")
         self._status_strip.set_items([
-            (f"ENGINE · {getattr(self, '_engine_label', 'GEMINI LIVE')}", "GREEN"),
+            (f"MOTOR · {getattr(self, '_engine_label', 'GEMINI LIVE')}", "GREEN"),
             mic,
-            (f"PROTOCOL · {APP_PROTOCOL}", "PRI"),
+            (f"PROTOCOLO · {APP_PROTOCOL}", "PRI"),
         ])
 
     def _build_left_panel(self) -> QWidget:
@@ -1333,7 +1333,7 @@ class MainWindow(QMainWindow):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
 
-        sysp = HoloPanel("SYSTEMS", "LIVE")
+        sysp = HoloPanel("SISTEMAS", "ATIVO")
         grid_w = QWidget()
         grid_w.setStyleSheet("background: transparent;")
         grid = QGridLayout(grid_w)
@@ -1348,19 +1348,19 @@ class MainWindow(QMainWindow):
         sysp.body.addWidget(grid_w)
         lay.addWidget(sysp)
 
-        self._net_panel = HoloPanel("NETWORK", "--")
+        self._net_panel = HoloPanel("REDE", "--")
         self._net_spark = Sparkline(samples=60, floor=0.25)
         self._net_panel.body.addWidget(self._net_spark)
         lay.addWidget(self._net_panel)
 
         stp = HoloPanel("STATUS", "")
         os_name = {"Windows": "WINDOWS", "Darwin": "MACOS", "Linux": "LINUX"}.get(_OS, _OS.upper())
-        self._row_uptime = DataRow("UPTIME", "--:--", "GREEN")
-        self._row_proc = DataRow("PROCESSES", "--")
-        self._row_net = DataRow("NETWORK", "--")
-        self._row_os = DataRow("PLATFORM", os_name)
-        self._row_engine = DataRow("ENGINE", "--", "PRI")
-        self._row_voice = DataRow("VOICE", "--")
+        self._row_uptime = DataRow("TEMPO ATIVO", "--:--", "GREEN")
+        self._row_proc = DataRow("PROCESSOS", "--")
+        self._row_net = DataRow("REDE", "--")
+        self._row_os = DataRow("PLATAFORMA", os_name)
+        self._row_engine = DataRow("MOTOR", "--", "PRI")
+        self._row_voice = DataRow("VOZ", "--")
         for row in (self._row_uptime, self._row_proc, self._row_net, self._row_os,
                     self._row_engine, self._row_voice):
             stp.body.addWidget(row)
@@ -1555,7 +1555,7 @@ class MainWindow(QMainWindow):
             row.set_task(task)
             row.setVisible(task is not None)
         self._tasks_empty.setVisible(not shown)
-        self._tasks_panel.set_code(f"{len(active)} ACTIVE" if active else "")
+        self._tasks_panel.set_code(f"{len(active)} ATIVAS" if active else "")
 
     def _open_task(self, tid: str) -> None:
         try:
@@ -1578,7 +1578,7 @@ class MainWindow(QMainWindow):
             lines = [f"· {e['text']}" for e in (t.get("events") or [])[-14:]
                      if e.get("kind") in ("progress", "tool", "note", "state", "finding")]
             body = head + "\n\n" + "\n".join(lines)
-        self._show_content("BACKGROUND TASK", body[:4000])
+        self._show_content("TAREFA EM SEGUNDO PLANO", body[:4000])
 
     def _build_right_panel(self) -> QWidget:
         w = QWidget()
@@ -1592,7 +1592,7 @@ class MainWindow(QMainWindow):
         self._system_log = LogWidget()
         self._log = LogWidget(chat_only=True)
         self._log.system_sink = self._system_log
-        log_btn = QPushButton("LOG")
+        log_btn = QPushButton("REGISTRO")
         log_btn.setFixedSize(48, 22)
         log_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         log_btn.setStyleSheet(

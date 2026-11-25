@@ -40,6 +40,9 @@ memória, reator visual e empacotamento Windows estável.
   proatividade, alertas de CPU/RAM/temperatura, avisos de falha e resumos de
   sessão agora recebem uma instrução explícita de português do Brasil. A
   instalação não deve mais falar inglês ou espanhol por iniciativa própria.
+- A interface visível foi revisada e os rótulos restantes em inglês foram
+  traduzidos para pt-BR, incluindo Memória, Sistemas, Rede, Motor e Provedores,
+  volume, acesso remoto, registro e solicitações em segundo plano.
 - A correção dos dados fonéticos do Piper está no commit `49b1a3e`.
 
 ## Problemas conhecidos e próximos passos
