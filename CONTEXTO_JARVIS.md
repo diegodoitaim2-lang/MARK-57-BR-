@@ -42,9 +42,10 @@ memória, reator visual e empacotamento Windows estável.
 
 - Fazer teste manual de cada habilidade no Windows, especialmente YouTube,
   vídeo, navegador, arquivos e controle do computador.
-- Investigar a reconexão repetida que pode gerar várias mensagens técnicas na
-  aba Comunicações; `openai_compat@openrouter is text only` é informação normal
-  para modelo sem visão, mas não deve ser repetida indefinidamente.
+- Reconexão repetida diagnosticada e corrigida: o microfone salvo falhava no
+  PortAudio e derrubava o TaskGroup. Agora a conversa permanece ativa por texto
+  e informa como selecionar outro dispositivo. Logs idênticos também são
+  agrupados para não poluir Comunicações.
 - Validar respostas consecutivas por voz, incluindo segunda e terceira fala.
 - Validar OpenRouter com modelo gratuito e fallback em rede real.
 - Investigar telemetria da GPU AMD sem inventar valores.
