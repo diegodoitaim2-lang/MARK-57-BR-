@@ -28,7 +28,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
-    QMainWindow, QPushButton, QScrollArea, QSizePolicy, QSplitter,
+    QDialog, QMainWindow, QPushButton, QScrollArea, QSizePolicy, QSplitter,
     QGraphicsScene, QGraphicsView, QGraphicsPixmapItem,
     QStackedWidget, QTextEdit, QVBoxLayout, QWidget, QProgressBar, QSlider,
 )
@@ -1588,8 +1588,19 @@ class MainWindow(QMainWindow):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
 
-        comm = HoloPanel("COMUNICAÇÕES", "LOG")
-        self._log = LogWidget()
+        comm = HoloPanel("COMUNICAÇÕES", "")
+        self._system_log = LogWidget()
+        self._log = LogWidget(chat_only=True)
+        self._log.system_sink = self._system_log
+        log_btn = QPushButton("LOG")
+        log_btn.setFixedSize(48, 22)
+        log_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        log_btn.setStyleSheet(
+            f"QPushButton {{ color: {C.TEXT_DIM}; background: transparent; "
+            f"border: 1px solid {C.BORDER_B}; padding: 1px 5px; }}"
+            f"QPushButton:hover {{ color: {C.PRI}; border-color: {C.PRI}; }}")
+        log_btn.clicked.connect(self._show_system_log)
+        comm.add_header_widget(log_btn)
         comm.body.addWidget(self._log)
         lay.addWidget(comm, stretch=1)
 
@@ -1620,6 +1631,26 @@ class MainWindow(QMainWindow):
         cmd.body.addLayout(row)
         lay.addWidget(cmd)
         return w
+
+    def _show_system_log(self) -> None:
+        """Open diagnostics separately; the main panel remains conversation-only."""
+        dlg = QDialog(self)
+        dlg.setWindowTitle("JARVIS — LOG DO SISTEMA")
+        dlg.resize(760, 520)
+        dlg.setStyleSheet(f"QDialog {{ background: {C.DARK}; color: {C.TEXT}; }}")
+        lay = QVBoxLayout(dlg)
+        viewer = QTextEdit(dlg)
+        viewer.setReadOnly(True)
+        viewer.setFont(px_font(11, mono=True))
+        viewer.setStyleSheet(
+            f"QTextEdit {{ background: {C.DARKER}; color: {C.TEXT}; "
+            f"border: 1px solid {C.BORDER_B}; }}")
+        viewer.setPlainText(self._system_log.toPlainText())
+        lay.addWidget(viewer)
+        close = QPushButton("FECHAR")
+        close.clicked.connect(dlg.accept)
+        lay.addWidget(close)
+        dlg.exec()
 
     def _build_quick_drawer(self) -> QWidget:
         """Floating panel under the gear: the things you set once."""

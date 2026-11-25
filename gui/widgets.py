@@ -120,8 +120,10 @@ class LogWidget(QTextEdit):
     # The short all-caps prefixes the app itself writes, shown as the label.
     _TAGS = {"sys": "SYS", "err": "ERR", "file": "FILE", "quiz": "QUIZ"}
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, chat_only: bool = False):
         super().__init__(parent)
+        self.chat_only = bool(chat_only)
+        self.system_sink = None
         self.setReadOnly(True)
         # Cap scrollback so an hours-long session can't grow the document
         # without bound. Each line is two blocks now (label, then words), so
@@ -152,7 +154,16 @@ class LogWidget(QTextEdit):
     def append_log(self, text: str):
         self._sig.emit(text)
 
+    def _is_chat_line(self, text: str) -> bool:
+        tl = str(text or "").strip().lower()
+        return tl.startswith("you:") or tl.startswith("jarvis:") \
+            or tl.startswith(f"{self._ai_name_lc}:")
+
     def _enqueue(self, text: str):
+        if self.chat_only and not self._is_chat_line(text):
+            if self.system_sink is not None:
+                self.system_sink.append_log(text)
+            return
         self._queue.append(text)
         if not self._typing:
             self._next()
