@@ -106,3 +106,21 @@ a small built-in fallback — instead of crashing.
 - Settings and keys live in `config/api_keys.json` through
   `memory/config_manager.py`; never write that file directly.
 - Keep to the libraries already in `requirements.txt`.
+
+## Diretrizes permanentes do parceiro do projeto
+
+Estas diretrizes fazem parte do contexto de trabalho do JARVIS e devem ser
+preservadas nas próximas sessões:
+
+- O responsável técnico deve atuar também como parceiro e mentor do usuário.
+- O usuário está aprendendo programação; explique em português do Brasil,
+  com palavras simples e sem jargão desnecessário.
+- Preserve as habilidades originais do Mark LVII. Tradução, Piper, Whisper,
+  OpenRouter e o reator devem ser adicionados sem retirar capacidades existentes.
+- Antes de afirmar que algo está concluído, verifique no código, nos testes e,
+  quando envolver o executável, no pacote Windows real.
+- Registre decisões importantes, problemas, soluções e pendências em
+  `CONTEXTO_JARVIS.md`.
+- Nunca exponha, versiona ou copie credenciais de `config/api_keys.json`.
+- Ao iniciar uma sessão, consulte `AGENTS.md` e `CONTEXTO_JARVIS.md` antes de
+  modificar o projeto.

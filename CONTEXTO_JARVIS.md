@@ -1,0 +1,58 @@
+# Contexto permanente — JARVIS Mark LVII
+
+Última atualização: 2026-11-24
+
+## Papel de trabalho
+
+O assistente atua como parceiro, mentor e responsável técnico do projeto.
+O usuário prefere explicações simples, em português do Brasil, sem termos
+técnicos desnecessários. Mudanças devem ser explicadas pelo resultado e
+validadas antes de serem apresentadas como concluídas.
+
+## Visão do projeto
+
+Evoluir o Mark LVII para um JARVIS pessoal em pt-BR, preservando as capacidades
+originais e acrescentando Piper TTS, Whisper, OpenRouter, troca de vozes,
+memória, reator visual e empacotamento Windows estável.
+
+## Decisões e acordos
+
+- A voz principal deve permanecer em português brasileiro.
+- As vozes Piper disponíveis no pacote são Faber e Razo (`pt-BR-razo-medium`).
+- O pipeline configurado usa Whisper local, OpenRouter para raciocínio e Piper
+  para fala.
+- Chaves e configurações pessoais ficam apenas em `config/api_keys.json` e não
+  podem ser incluídas em commits ou exibidas em respostas.
+- Nenhuma habilidade original deve ser removida para implementar as novas.
+- A interface e as explicações devem priorizar pt-BR.
+
+## Estado verificado
+
+- 105 testes internos do pipeline/providers aprovados.
+- Executável Windows abre e permanece responsivo.
+- Piper inclui dados fonéticos `espeak-ng-data` e as vozes Faber/Razo.
+- O pacote Windows inclui as 23 ações originais, incluindo YouTube, vídeo,
+  navegador, web, arquivos, aplicativos e controle do computador.
+- A correção do empacotamento das pastas `actions` e `plugins` está registrada
+  no commit `f1d288d`.
+- A correção de idioma pt-BR do Whisper e do prompt está no commit `2dc521d`.
+- A correção dos dados fonéticos do Piper está no commit `49b1a3e`.
+
+## Problemas conhecidos e próximos passos
+
+- Fazer teste manual de cada habilidade no Windows, especialmente YouTube,
+  vídeo, navegador, arquivos e controle do computador.
+- Investigar a reconexão repetida que pode gerar várias mensagens técnicas na
+  aba Comunicações; `openai_compat@openrouter is text only` é informação normal
+  para modelo sem visão, mas não deve ser repetida indefinidamente.
+- Validar respostas consecutivas por voz, incluindo segunda e terceira fala.
+- Validar OpenRouter com modelo gratuito e fallback em rede real.
+- Investigar telemetria da GPU AMD sem inventar valores.
+- Criar instalador Windows somente se isso for solicitado e validado.
+
+## Fonte de memória
+
+Este arquivo e `AGENTS.md` são a memória persistente do projeto. A pasta
+`memory/` contém dados operacionais do aplicativo e não deve ser usada para
+guardar chaves ou substituir esta documentação. Em toda nova sessão, consultar
+estes dois arquivos antes de agir.
