@@ -1067,14 +1067,14 @@ class JarvisLive:
                 return
             memory = load_memory()
             lang_e = memory.get("identity", {}).get("language", {})
-            lang   = (lang_e.get("value", "") if isinstance(lang_e, dict) else str(lang_e)).strip() or "English"
+            lang   = (lang_e.get("value", "") if isinstance(lang_e, dict) else str(lang_e)).strip() or "português do Brasil (pt-BR)"
             for alert in alerts:
                 if not self.session:
                     return
                 msg = (
                     f"{alert}\n\n"
                     f"Inform the user about this development naturally in {lang}. "
-                    "One brief sentence only."
+                    "Responda exclusivamente em português do Brasil (pt-BR), em uma única frase breve. Nunca use inglês ou espanhol."
                 )
                 await self.session.send_client_content(
                     turns={"role": "user", "parts": [{"text": msg}]},
@@ -1400,7 +1400,7 @@ class JarvisLive:
     def speak_error(self, tool_name: str, error: str):
         short = str(error)[:120]
         self.ui.write_log(f"ERR: {tool_name} — {short}")
-        self.speak(f"Sir, {tool_name} encountered an error. {short}")
+        self.speak(f"Senhor, ocorreu um erro em {tool_name}. {short}. Responda em português do Brasil.")
 
     def _build_config(self) -> types.LiveConnectConfig:
         from datetime import datetime
@@ -2295,7 +2295,10 @@ class JarvisLive:
             e = identity.get(k, {})
             return (e.get("value", "") if isinstance(e, dict) else str(e)).strip()
 
-        lang = _val("language")
+        # O idioma padrão desta instalação é pt-BR. O briefing ocorre antes
+        # de existir uma fala do usuário, portanto não pode depender apenas
+        # da memória para escolher o idioma.
+        lang = _val("language") or "português do Brasil (pt-BR)"
         name = _val("name")
         time_str = datetime.now().strftime("%H:%M")
 
@@ -2320,9 +2323,10 @@ class JarvisLive:
         # The briefing fires before the user has said anything, so the
         # remembered language is the only signal there is. It is a starting
         # point, not a setting: the moment they reply, their language wins.
-        lang_clause = (f" Speak this greeting in {lang}, then follow the "
-                       f"user's own language from their first reply onward."
-                       if lang else "")
+        lang_clause = (
+            f" Fale exclusivamente em {lang}. Nunca use inglês ou espanhol. "
+            "Mantenha todas as mensagens faladas em português do Brasil."
+        )
         name_clause = f" Address the user as {name}." if name else ""
 
         # Inject last session context if available — pop removes it so it's never repeated
@@ -2449,7 +2453,7 @@ class JarvisLive:
         memory = load_memory()
         lang_entry = memory.get("identity", {}).get("language", {})
         lang = (lang_entry.get("value", "") if isinstance(lang_entry, dict) else str(lang_entry)).strip()
-        lang = lang or "English"
+        lang = lang or "português do Brasil (pt-BR)"
 
         convo = "\n".join(log[-40:])   # cap at last 40 turns to stay within token budget
         prompt = (
@@ -2483,7 +2487,7 @@ class JarvisLive:
                 continue
             try:
                 await self.session.send_client_content(
-                    turns={"role": "user", "parts": [{"text": alert}]},
+                        turns={"role": "user", "parts": [{"text": alert + " Responda exclusivamente em português do Brasil (pt-BR)."}]},
                     turn_complete=True,
                 )
             except Exception as e:
@@ -2505,12 +2509,12 @@ class JarvisLive:
                         alerts = await asyncio.to_thread(monitor_check_all)
                         memory = load_memory()
                         lang_e = memory.get("identity", {}).get("language", {})
-                        lang   = (lang_e.get("value", "") if isinstance(lang_e, dict) else str(lang_e)).strip() or "English"
+                        lang   = (lang_e.get("value", "") if isinstance(lang_e, dict) else str(lang_e)).strip() or "português do Brasil (pt-BR)"
                         for alert in alerts:
                             msg = (
                                 f"{alert}\n\n"
                                 f"Inform the user about this development naturally in {lang}. "
-                                "One brief sentence only."
+                                "Responda exclusivamente em português do Brasil (pt-BR), em uma única frase breve. Nunca use inglês ou espanhol."
                             )
                             await self.session.send_client_content(
                                 turns={"role": "user", "parts": [{"text": msg}]},

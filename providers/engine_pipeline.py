@@ -1060,9 +1060,9 @@ def _failure_line(what: str, exc: Exception) -> str:
     advice that cannot work and wastes the listener's time."""
     name = type(exc).__name__.lower()
     if "connect" in name or "timeout" in name:
-        return (f"I could not reach {what}. It looks like the server is not "
-                f"running or the address is wrong — the details are in the log.")
-    return f"Something went wrong with {what}. The details are in the log."
+        return (f"Não consegui acessar {what}. Parece que o servidor não está "
+                f"funcionando ou o endereço está incorreto — os detalhes estão no log.")
+    return f"Algo deu errado com {what}. Os detalhes estão no log."
 
 
 def _pcm_of(audio: Any) -> bytes:

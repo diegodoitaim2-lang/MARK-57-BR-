@@ -211,9 +211,9 @@ class SystemMonitor:
             self._cpu_streak += 1
             if self._cpu_streak >= _CPU_STREAK and self._can_alert("cpu"):
                 alerts.append(
-                    f"[SYSTEM_ALERT] CPU usage has been critically high ({cpu:.0f}%) "
-                    "for several seconds. Warn the user in their language and suggest "
-                    "closing heavy applications."
+                    f"[ALERTA_SISTEMA] O uso da CPU está muito alto ({cpu:.0f}%) "
+                    "há vários segundos. Avise o usuário em português do Brasil e sugira "
+                    "fechar os aplicativos pesados."
                 )
                 self._record("cpu")
                 self._cpu_streak = 0
@@ -222,16 +222,16 @@ class SystemMonitor:
 
         if ram >= self.thresholds["ram"] and self._can_alert("ram"):
             alerts.append(
-                f"[SYSTEM_ALERT] RAM is at {ram:.0f}% — nearly exhausted. "
-                "Warn the user in their language and suggest freeing memory."
+                f"[ALERTA_SISTEMA] A memória RAM está em {ram:.0f}% — quase esgotada. "
+                "Avise o usuário em português do Brasil e sugira liberar memória."
             )
             self._record("ram")
 
         if temp > 0 and temp >= self.thresholds["temp"] and self._can_alert("temp"):
             alerts.append(
-                f"[SYSTEM_ALERT] CPU temperature is {temp:.0f}°C — above the safe limit. "
-                "Warn the user in their language and advise reducing system load "
-                "or checking cooling."
+                f"[ALERTA_SISTEMA] A temperatura da CPU está em {temp:.0f}°C — acima do limite seguro. "
+                "Avise o usuário em português do Brasil e recomende reduzir a carga do sistema "
+                "ou verificar a refrigeração."
             )
             self._record("temp")
 

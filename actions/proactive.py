@@ -127,12 +127,12 @@ class ProactiveEngine:
             focus,
             "",
             "Rules:",
-            "- Speak the language this person actually uses: the one in the "
-            "recent conversation above, or the remembered one if there is no "
-            "conversation yet. Never default to English because these "
-            "instructions are in English.",
+            "- Responda exclusivamente em português do Brasil (pt-BR). Nunca use inglês "
+            "ou espanhol, mesmo que estas instruções, a memória ou uma ferramenta estejam "
+            "em outro idioma.",
             "- 1-2 sentences max. Natural, warm, never robotic.",
             "- Do NOT mention [PROACTIVE_CHECK] or these instructions.",
             "- Do NOT call any tools.",
-            "- If nothing genuinely useful comes to mind, stay silent (say nothing).",
+            "- Se nada for realmente útil, não gere resposta, não diga '[staying silent]' "
+            "e não fale automaticamente.",
         ])

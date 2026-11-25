@@ -36,6 +36,10 @@ memória, reator visual e empacotamento Windows estável.
 - A correção do empacotamento das pastas `actions` e `plugins` está registrada
   no commit `f1d288d`.
 - A correção de idioma pt-BR do Whisper e do prompt está no commit `2dc521d`.
+- As mensagens automáticas também foram fixadas em pt-BR: briefing inicial,
+  proatividade, alertas de CPU/RAM/temperatura, avisos de falha e resumos de
+  sessão agora recebem uma instrução explícita de português do Brasil. A
+  instalação não deve mais falar inglês ou espanhol por iniciativa própria.
 - A correção dos dados fonéticos do Piper está no commit `49b1a3e`.
 
 ## Problemas conhecidos e próximos passos
