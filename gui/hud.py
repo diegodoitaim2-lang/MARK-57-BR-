@@ -645,7 +645,9 @@ class HudCanvas(QWidget):
         elif self.state == "LISTENING":
             txt, col = "OUVINDO", qcol(C.GREEN)
         else:
-            txt, col = str(self.state), qcol(C.PRI)
+            _state_labels = {"SLEEPING": "DORMINDO", "STANDBY": "AGUARDANDO ATIVAÇÃO",
+                             "OFFLINE": "OFFLINE"}
+            txt, col = _state_labels.get(str(self.state).upper(), str(self.state)), qcol(C.PRI)
         p.setFont(px_font(13, QFont.Weight.DemiBold, spacing=5))
         tw = p.fontMetrics().horizontalAdvance(txt)
         p.setPen(QPen(col))

@@ -44,6 +44,7 @@ from collections import deque
 from PyQt6.QtGui import QPolygonF, QTextBlockFormat, QTextCharFormat
 
 from gui.style import (blend, chamfer, hud_font, px_font, scroll_css, with_alpha)
+from core.ptbr import traduzir
 
 
 class MetricBar(QWidget):
@@ -152,7 +153,7 @@ class LogWidget(QTextEdit):
         self._sig.connect(self._enqueue)
 
     def append_log(self, text: str):
-        self._sig.emit(text)
+        self._sig.emit(traduzir(text))
 
     def _is_chat_line(self, text: str) -> bool:
         tl = str(text or "").strip().lower()

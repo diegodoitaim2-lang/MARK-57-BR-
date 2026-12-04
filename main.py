@@ -100,7 +100,7 @@ from core.wake_word            import (
 
 # How long the assistant stays awake with no user speech before it auto-sleeps
 # again (wake-word mode only).
-WAKE_SLEEP_TIMEOUT = 120.0   # seconds (2 minutes)
+WAKE_SLEEP_TIMEOUT = 30.0    # seconds of silence after activation
 
 def get_base_dir():
     if getattr(sys, "frozen", False):
@@ -784,7 +784,38 @@ class JarvisLive:
         self._wake_enabled     = get_wake_word_enabled()
         self._awake            = not self._wake_enabled
         self._wake_detector: WakeWordDetector | None = None
+        self._wake_stream = None
         self._wake_sleep_timeout = WAKE_SLEEP_TIMEOUT
+
+        # Start the local detector independently of the remote/local language
+        # engine.  Wake Word must work while the conversation session is still
+        # connecting; otherwise the UI can say DORMINDO with no detector behind
+        # it, leaving the user unable to wake the assistant.
+        if self._wake_enabled:
+            threading.Thread(
+                target=self._start_wake_capture,
+                daemon=True,
+                name="WakeWordStartup",
+            ).start()
+
+    def _start_wake_capture(self) -> None:
+        """Keep a local-only microphone stream alive while the session sleeps."""
+        if not self._ensure_wake_detector():
+            return
+        try:
+            import sounddevice as sd
+            def callback(indata, frames, time_info, status):
+                if self._wake_enabled and not self._awake and self._wake_detector:
+                    self._wake_detector.feed(indata)
+            self._wake_stream = sd.InputStream(
+                samplerate=16000, channels=1, dtype="int16",
+                blocksize=1280, callback=callback,
+                device=None,
+            )
+            self._wake_stream.start()
+            self.ui.write_log("SYS: Detector local ativo — aguardando 'Hey Jarvis'.")
+        except Exception as e:
+            self.ui.write_log(f"SYS: Detector local não abriu o microfone: {e}")
 
         # Restore the saved push-to-talk preference. Doing it here rather than
         # in __init__ means the hotkey thread only exists once there is a
@@ -823,6 +854,7 @@ class JarvisLive:
 
     def _on_wake_detected(self) -> None:
         """Called from the detector thread when 'Hey Jarvis' is heard."""
+        self.ui.write_log("SYS: Palavra de ativação detectada — abrindo o microfone do comando.")
         self.wake(reason="wake word")
 
     def wake(self, reason: str = "wake word") -> None:
@@ -832,7 +864,7 @@ class JarvisLive:
         self._last_user_speech = time.monotonic()   # start the auto-sleep clock now
         if not self.ui.muted:
             self.ui.set_state("LISTENING")
-        self.ui.write_log(f"SYS: Ativo — {reason}.")
+        self.ui.write_log(f"SYS: Ativo — {reason}. Agora estou ouvindo o comando.")
 
     def sleep(self, reason: str = "timeout") -> None:
         if not self._awake:
@@ -843,7 +875,7 @@ class JarvisLive:
             detector.reset()        # nothing heard before sleeping may wake it again
         self.set_speaking(False)
         self.ui.set_state("SLEEPING")
-        self.ui.write_log(f"SYS: Dormindo — {reason}. Diga 'Hey Jarvis' para me acordar.")
+        self.ui.write_log(f"SYS: Dormindo — {reason}. Aguardando 'Hey Jarvis'; sua fala não é enviada.")
 
     async def _run_sleep_watch(self) -> None:
         """Auto-sleep after the configured silence window (wake-word mode only)."""
@@ -856,10 +888,13 @@ class JarvisLive:
                 continue
             with self._speaking_lock:
                 speaking = self._is_speaking
-            if speaking:
+            # A stale playback flag must not keep the assistant awake forever.
+            # The activity clock is updated by real user speech and reset when
+            # the wake word opens a turn.
+            if speaking and (time.monotonic() - self._last_user_speech) < 15:
                 continue
             if (time.monotonic() - self._last_user_speech) > self._wake_sleep_timeout:
-                self.sleep(reason="no speech for 2 minutes")
+                self.sleep(reason="30 segundos sem fala")
 
     # ── Wake word: UI callbacks (called from the Qt thread) ──────────────────
 
@@ -2608,10 +2643,12 @@ class JarvisLive:
                         break
                     await asyncio.sleep(0.1)
                 if self.session:
-                    # A remote command is deliberate control and the phone user
-                    # has no desktop WAKE button — so it wakes JARVIS if asleep.
+                    # Wake-word mode is a strict privacy gate: remote text must
+                    # not bypass it. The desktop wake word is the only automatic
+                    # activation path while this mode is enabled.
                     if self._wake_enabled and not self._awake:
-                        self.wake(reason="remote command")
+                        self.ui.write_log("SYS: Comando remoto ignorado enquanto estou dormindo.")
+                        continue
                     await self.session.send_client_content(
                         turns={"role": "user", "parts": [{"text": text}]},
                         turn_complete=True,
@@ -2888,12 +2925,15 @@ class JarvisLive:
                         wake_ok = await asyncio.to_thread(self._ensure_wake_detector)
                         if not wake_ok:
                             self.ui.write_log(
-                                "SYS: Wake word could not start — listening normally instead. "
-                                "Turn WAKE WORD off and on in CONTROLS to set it up again.")
+                                "SYS: A palavra de ativação não iniciou. "
+                                "JARVIS permanecerá dormindo por segurança.")
                     if self._wake_enabled and wake_ok and (first_connect or not self._awake):
                         self._awake = False
                         self.ui.set_state("SLEEPING")
-                        self.ui.write_log("SYS: JARVIS online — sleeping. Say 'Hey Jarvis' to wake me.")
+                        self.ui.write_log("SYS: JARVIS online — dormindo. Diga 'Hey Jarvis' para me acordar.")
+                    elif self._wake_enabled and not wake_ok:
+                        self._awake = False
+                        self.ui.set_state("SLEEPING")
                     else:
                         self._awake = True
                         self.ui.set_state("LISTENING")

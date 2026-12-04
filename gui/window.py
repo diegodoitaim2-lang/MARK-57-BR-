@@ -1619,8 +1619,8 @@ class MainWindow(QMainWindow):
 
         row = QHBoxLayout()
         row.setSpacing(8)
-        self._mute_btn = IconButton("mic", 38, "MICROFONE ATIVO", "GREEN")
-        self._mute_btn.setToolTip("Ativar ou silenciar o microfone  [F4]")
+        self._mute_btn = IconButton("mic", 38, "MICROFONE LOCAL", "GREEN")
+        self._mute_btn.setToolTip("Ativar ou silenciar o áudio local  [F4]")
         self._mute_btn.clicked.connect(self._toggle_mute)
         self._style_mute_btn()
         row.addWidget(self._mute_btn, 1)
@@ -2242,7 +2242,7 @@ class MainWindow(QMainWindow):
         self._quiz_note_lbl.show()
 
         last = self._quiz["i"] >= len(self._quiz["questions"]) - 1
-        self._quiz_next_btn.setText("FINISH  →" if last else "NEXT  →")
+        self._quiz_next_btn.setText("FINALIZAR  →" if last else "PRÓXIMA  →")
         self._quiz_next_btn.show()
         self._quiz_next_btn.setFocus()
 
@@ -2924,7 +2924,7 @@ class MainWindow(QMainWindow):
         if self._muted:
             self._mute_btn.set_look("mic_off", "MIC MUTED", "MUTED_C")
         else:
-            self._mute_btn.set_look("mic", "MICROFONE ATIVO", "GREEN")
+            self._mute_btn.set_look("mic", "MICROFONE LOCAL", "GREEN")
         self._refresh_status_strip()
 
     def _send(self):

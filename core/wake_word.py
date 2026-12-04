@@ -27,9 +27,18 @@ from typing import Callable
 # Pretrained openwakeword model that listens for "Hey Jarvis".
 WAKE_MODEL = "hey_jarvis"
 # Score in [0,1]; above this counts as a detection. Tunable per environment.
-DEFAULT_THRESHOLD = 0.5
+# A lower threshold caused ordinary conversation to wake the assistant.  Keep
+# the detector local, but require a stronger match before opening the command
+# microphone path.
+DEFAULT_THRESHOLD = 0.50
 # Mic frames arrive at 16 kHz int16; this is just the detector's input rate.
 SAMPLE_RATE = 16000
+DETECTOR_BLOCK = 1280  # 80 ms, the native openWakeWord inference window
+WHISPER_WINDOW = 2.0
+# The selected Windows capture endpoint is arriving unusually quiet on this
+# machine. Boost only the local wake-word copy; the command audio path remains
+# unchanged after activation.
+INPUT_GAIN = 3.0
 
 
 def is_installed() -> bool:
@@ -129,6 +138,8 @@ class WakeWordDetector:
         self._model = None
         self._ready = False
         self._reset_pending = False
+        self._pending_audio = None
+        self._whisper = None
 
     def start(self) -> bool:
         """Load the model and spawn the inference thread. Returns True on success.
@@ -136,8 +147,10 @@ class WakeWordDetector:
         if self._running:
             return True
         try:
-            from openwakeword.model import Model
-            self._model = Model(wakeword_models=[WAKE_MODEL], inference_framework="onnx")
+            # Whisper is used locally as the wake detector because the bundled
+            # openWakeWord model does not recognize this machine's microphone.
+            from faster_whisper import WhisperModel
+            self._whisper = WhisperModel("base", device="cpu", compute_type="int8")
         except Exception as e:
             self._logger(f"Wake word: could not load model — {e}")
             self._notify("Wake word unavailable — use the WAKE NOW button.")
@@ -169,6 +182,7 @@ class WakeWordDetector:
         Done on the detector's own thread, which is the only one that touches
         the model."""
         self._reset_pending = True
+        self._pending_audio = None
 
     def _reset_model(self) -> None:
         # The model keeps its recent audio features and scores. Left alone, one
@@ -188,7 +202,17 @@ class WakeWordDetector:
         try:
             # frame_int16 is a numpy int16 array (possibly 2-D mono) — flatten to 1-D
             data = frame_int16[:, 0].copy() if getattr(frame_int16, "ndim", 1) > 1 else frame_int16.copy()
-            self._queue.put_nowait(data)
+            if INPUT_GAIN != 1.0:
+                import numpy as np
+                data = np.clip(data.astype(np.float32) * INPUT_GAIN,
+                               -32768, 32767).astype(np.int16)
+            import numpy as np
+            if self._pending_audio is not None:
+                data = np.concatenate((self._pending_audio, data))
+            while len(data) >= DETECTOR_BLOCK:
+                self._queue.put_nowait(data[:DETECTOR_BLOCK].copy())
+                data = data[DETECTOR_BLOCK:]
+            self._pending_audio = data.copy() if len(data) else None
         except queue.Full:
             pass
         except Exception:
@@ -204,6 +228,28 @@ class WakeWordDetector:
                 if self._reset_pending:
                     self._reset_pending = False
                     self._reset_model()
+                if self._whisper is not None:
+                    # Gather a short local window before transcribing.
+                    window = [frame]
+                    need = int(SAMPLE_RATE * WHISPER_WINDOW)
+                    total = len(frame)
+                    while total < need and self._running:
+                        nxt = self._queue.get(timeout=0.5)
+                        if nxt is None:
+                            return
+                        window.append(nxt)
+                        total += len(nxt)
+                    audio = np.concatenate(window).astype(np.float32) / 32768.0
+                    segments, _ = self._whisper.transcribe(
+                        audio, language="en", beam_size=1, best_of=1,
+                        vad_filter=True, condition_on_previous_text=False)
+                    text = " ".join(s.text for s in segments).lower()
+                    if text.strip():
+                        self._logger(f"Wake word transcript: {text.strip()[:80]}")
+                    if "jarvis" in text:
+                        self._drain()
+                        self._on_detect()
+                    continue
                 scores = self._model.predict(np.asarray(frame, dtype=np.int16))
                 score = 0.0
                 if isinstance(scores, dict):

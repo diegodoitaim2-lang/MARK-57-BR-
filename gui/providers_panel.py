@@ -830,10 +830,10 @@ class ProvidersOverlay(_HudOverlay):
         head = self._label("⚡  SOLICITAÇÕES EM SEGUNDO PLANO", 9, C.PRI, bold=True)
         w, lay = self._box([head])
         lay.addWidget(self._label(
-            "Reading a document, looking at your screen, writing code — the "
-            "assistant's own requests, not the conversation. These use Gemini's "
-            "text quota, which runs out before the voice does. Sending them "
-            "somewhere else keeps them working, and changes nothing you hear.",
+            "Leitura de documentos, análise da tela e escrita de código — são "
+            "solicitações internas do assistente, não a conversa. Elas usam a "
+            "cota de texto do Gemini, que pode acabar antes da voz. Enviá-las "
+            "para outro modelo mantém o trabalho funcionando e não muda o que você ouve.",
             7, C.TEXT_DIM))
 
         # Read the stored choice BEFORE the box exists. The first version asked
@@ -847,7 +847,7 @@ class ProvidersOverlay(_HudOverlay):
             return f"{mark}  Fall back to {entry['label']}"
 
         self._sidecar_combo = self._service_combo(
-            "llm", ("Gemini only  —  the way it has always been", ""), fmt)
+            "llm", ("Somente Gemini  —  como sempre foi", ""), fmt)
         self._select(self._sidecar_combo, sid)
         self._sidecar_combo.currentIndexChanged.connect(self._sidecar_changed)
         lay.addWidget(self._sidecar_combo)
@@ -855,7 +855,7 @@ class ProvidersOverlay(_HudOverlay):
         self._first_combo = self._combo()
         self._first_combo.addItem("Tentar Gemini primeiro  —  mais rápido", "after")
         self._first_combo.addItem(
-            "Try the other one first  —  keeps more on your machine", "before")
+            "Tentar o outro primeiro  —  mantém mais dados no computador", "before")
         self._first_combo.setCurrentIndex(1 if self._sidecar_first else 0)
         lay.addWidget(self._first_combo)
 
@@ -865,13 +865,13 @@ class ProvidersOverlay(_HudOverlay):
         if sid:
             if self._mode == "pipeline" and sid == self._pipe.get("llm"):
                 lay.addWidget(self._label(
-                    "Uses the model you chose for ② THINKING.", 7, C.TEXT_DIM))
+                    "Usa o modelo escolhido em ② PENSAR.", 7, C.TEXT_DIM))
             else:
                 self._fields_into(lay, "llm", sid)
         else:
             lay.addWidget(self._label(
-                "Left as it is, these keep using Gemini and stop working when "
-                "its text quota runs out.", 7, C.TEXT_DIM))
+                "Assim, continuam usando o Gemini e param quando a cota de texto "
+                "acabar.", 7, C.TEXT_DIM))
         return w
 
     def _coding_box_widget(self) -> QWidget:
@@ -882,11 +882,11 @@ class ProvidersOverlay(_HudOverlay):
         whole source file at a time. Whatever is picked is tried FIRST for code,
         with Gemini behind it, so a service having a bad day still produces a
         project instead of nothing."""
-        head = self._label("🛠  CODING", 9, C.PRI, bold=True)
+        head = self._label("🛠  PROGRAMAÇÃO", 9, C.PRI, bold=True)
         w, lay = self._box([head])
         lay.addWidget(self._label(
-            "The model that plans, writes and fixes projects when you ask the "
-            "assistant to build something. Saved to Desktop/JarvisProjects.",
+            "O modelo que planeja, escreve e corrige projetos quando você pede "
+            "para construir algo. Salvo em Desktop/JarvisProjects.",
             7, C.TEXT_DIM))
 
         sid = self._coding
@@ -898,7 +898,7 @@ class ProvidersOverlay(_HudOverlay):
             return f"{mark}  Code with {entry['label']}{star}"
 
         self._coding_combo = self._service_combo(
-            "llm", ("Same as background requests", ""), fmt)
+            "llm", ("Igual às solicitações em segundo plano", ""), fmt)
         # The sponsor's model sits directly under the default, where it is the
         # first real choice anybody sees — not buried twelfth in the list.
         for i in range(self._coding_combo.count()):
@@ -1039,7 +1039,7 @@ class ProvidersOverlay(_HudOverlay):
         # about to read — and a deleted QWidget raises rather than returning
         # something wrong, so it takes the click down with it.
         values = self._values(pid)
-        self._say(pid, "checking…", C.TEXT_DIM)
+        self._say(pid, "verificando…", C.TEXT_DIM)
         QApplication.processEvents()
         try:
             inst = self._registry.build(pid, values)
@@ -1065,7 +1065,7 @@ class ProvidersOverlay(_HudOverlay):
 
     def _list(self, pid: str) -> None:
         values = self._values(pid)          # before processEvents — see _test
-        self._say(pid, "reading…", C.TEXT_DIM)
+        self._say(pid, "lendo…", C.TEXT_DIM)
         QApplication.processEvents()
         try:
             inst = self._registry.build(pid, values)
@@ -1082,7 +1082,7 @@ class ProvidersOverlay(_HudOverlay):
 
         entry = self._edits.get(pid, {}).get(key)
         if entry is None or not items:
-            self._say(pid, f"✓  {len(items)} found." if items else "None found.",
+            self._say(pid, f"✓  {len(items)} encontrados." if items else "Nada encontrado.",
                       C.GREEN if items else C.TEXT_DIM)
             return
         box = entry[0]
@@ -1096,10 +1096,10 @@ class ProvidersOverlay(_HudOverlay):
                 j = box.findText(keep)
             box.setCurrentIndex(j if j >= 0 else 0)
         else:
-            self._say(pid, f"✓  {len(items)} available: "
+            self._say(pid, f"✓  {len(items)} disponíveis: "
                            f"{', '.join(str(v) for v, _ in items[:8])}", C.GREEN)
             return
-        self._say(pid, f"✓  {len(items)} available — pick one above.", C.GREEN)
+        self._say(pid, f"✓  {len(items)} disponíveis — escolha um acima.", C.GREEN)
 
     def _install(self, pid: str) -> None:
         """Fetch a provider's optional dependency, off the Qt thread — pip takes
@@ -1112,7 +1112,7 @@ class ProvidersOverlay(_HudOverlay):
         pkg = decl.get("install")
         if not pkg:
             return
-        self._say(pid, f"installing {pkg} — this can take a minute…", C.ACC2)
+        self._say(pid, f"instalando {pkg} — isso pode levar um minuto…", C.ACC2)
 
         def work():
             try:
@@ -1121,8 +1121,8 @@ class ProvidersOverlay(_HudOverlay):
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
                 good = r.returncode == 0
                 tail = r.stdout.decode("utf-8", "replace").strip().splitlines()
-                msg = ("✓  installed — close and reopen this panel"
-                       if good else (tail[-1][:150] if tail else "pip failed"))
+                msg = ("✓  instalado — feche e abra este painel novamente"
+                       if good else (tail[-1][:150] if tail else "o pip falhou"))
             except Exception as e:
                 good, msg = False, f"{type(e).__name__}: {str(e)[:120]}"
             QTimer.singleShot(0, lambda: self._say(pid, msg,

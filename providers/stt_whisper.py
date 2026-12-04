@@ -41,6 +41,9 @@ from __future__ import annotations
 
 import asyncio
 import os
+import io
+import subprocess
+import wave
 import time
 from importlib.util import find_spec
 from typing import Optional
@@ -82,16 +85,28 @@ class WhisperSTT:
         self.backend = (cfg.get("backend") or "local").strip().lower()
         self.model_name = (cfg.get("model") or DEFAULT_MODEL).strip()
         self.device = (cfg.get("device") or "cpu").strip().lower()
+        self.acceleration = (cfg.get("acceleration") or "auto").strip().lower()
+        # AMD Vulkan is provided by whisper.cpp, not CTranslate2. Keep the
+        # current provider safe on CPU until that backend is installed.
+        if self.acceleration in ("auto", "vulkan"):
+            self.device = "cpu"
         # This installation is the Brazilian-Portuguese Jarvis build.  Whisper
         # may confidently misclassify short phrases (especially names and
         # single-word answers) as Spanish or English; allowing that guess to
         # drive the reply language makes the assistant change language between
         # turns.  An explicit config value still wins for another deployment.
-        self.language = (cfg.get("language") or "pt").strip()
+        # faster-whisper expects ISO-639-1 codes such as ``pt``.  The panel
+        # may persist the more explicit Brazilian locale ``pt_BR``; normalize
+        # it here while keeping the UI label clear for the user.
+        self.language = (cfg.get("language") or "pt").strip().replace("_", "-")
+        if self.language.lower() in ("pt-br", "pt-pt"):
+            self.language = "pt"
         self.base_url = (cfg.get("base_url") or "").strip()
         self.api_key = (cfg.get("api_key") or "").strip()
         self.download_root = (cfg.get("download_root") or "").strip() or None
         self._model = None
+        self._vulkan_proc = None
+        self._vulkan_url = "http://127.0.0.1:8811/inference"
         self._load_lock = asyncio.Lock()
         # Set by each recognition: the language Whisper heard, as a code like
         # "tr". Empty until something has been said.
@@ -106,8 +121,26 @@ class WhisperSTT:
         return "float16" if self.device.startswith("cuda") else "int8"
 
     def _load_blocking(self):
-        from faster_whisper import WhisperModel
         t0 = time.monotonic()
+        if self.acceleration == "vulkan":
+            root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "runtime", "whisper-vulkan"))
+            exe = os.path.join(root, "whisper-server.exe")
+            model = os.path.join(root, "ggml-base.bin")
+            if not (os.path.exists(exe) and os.path.exists(model)):
+                raise RuntimeError("Backend Vulkan ou modelo ggml-base não encontrado")
+            self._vulkan_proc = subprocess.Popen(
+                [exe, "-m", model, "--host", "127.0.0.1", "--port", "8811", "-l", "pt", "-nt"],
+                cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+            )
+            import urllib.request
+            for _ in range(40):
+                try:
+                    urllib.request.urlopen("http://127.0.0.1:8811/", timeout=0.25)
+                    break
+                except Exception:
+                    time.sleep(0.25)
+            return "vulkan", time.monotonic() - t0
+        from faster_whisper import WhisperModel
         model = WhisperModel(
             self.model_name,
             device=self.device,
@@ -135,11 +168,27 @@ class WhisperSTT:
             self._model, took = await asyncio.to_thread(self._load_blocking)
             if log:
                 log(f"SYS: modelo de fala pronto em {took:.1f}s "
-                    f"({self.device}, {self._compute_type()}, "
+                    f"({self.acceleration}, {self.device}, {self._compute_type()}, "
                     f"{_threads()} threads)")
             return self._model
 
     def _transcribe_blocking(self, samples) -> str:
+        if self.acceleration == "vulkan":
+            pcm = (samples * 32767.0).clip(-32768, 32767).astype("<i2").tobytes()
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as wav:
+                wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(16000)
+                wav.writeframes(pcm)
+            import httpx
+            response = httpx.post(
+                self._vulkan_url,
+                files={"file": ("audio.wav", buf.getvalue(), "audio/wav")},
+                data={"language": "pt", "response_format": "json"},
+                timeout=120,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            return str(payload.get("text", "")).strip()
         segments, info = self._model.transcribe(
             samples,
             language=self.language or None,     # None = detect it
@@ -339,6 +388,9 @@ PROVIDER = {
         Field("device", "Processador", kind="choice", choices=("cpu", "cuda"),
               default="cpu", required=False, advanced=True,
               hint="CPU é o padrão e não precisa de placa de vídeo"),
+        Field("acceleration", "Aceleração", kind="choice",
+              choices=("auto", "cpu", "vulkan"), default="auto",
+              hint="Automático usa Vulkan quando disponível; caso contrário usa CPU"),
         Field("language", "Idioma", default="pt_BR", required=False, advanced=True,
               hint="pt_BR ativa o reconhecimento de português brasileiro; deixe vazio para detectar automaticamente"),
         Field("base_url", "Endereço da API", default="", required=False,

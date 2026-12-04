@@ -678,14 +678,17 @@ class OpenAICompatLLM:
                 [{"role": "user", "content": "Reply with the single word: ok"}],
                 timeout=20.0)
         except Exception as e:
-            msg = str(e)
+            msg = " ".join(str(e).split())
             if "401" in msg or "403" in msg:
-                return False, "The server refused the key."
+                return False, "O servidor recusou a chave de API."
             if "404" in msg:
-                return False, f"No model called '{self.model}' at that address."
-            if "Connect" in msg or "connect" in msg or "timed out" in msg:
-                return False, ("Nothing answered at that address — is the "
-                               "server running?")
+                return False, f"Não existe um modelo chamado '{self.model}' nesse endereço."
+            if "CERTIFICATE_VERIFY_FAILED" in msg or "certificate verify failed" in msg.lower():
+                return False, "Falha no certificado SSL ao acessar o servidor. Verifique o certificado do Windows, do antivírus ou da rede."
+            if "timed out" in msg.lower() or "timeout" in msg.lower():
+                return False, "O servidor demorou demais para responder. Verifique a rede ou tente outro modelo."
+            if "Connect" in msg or "connect" in msg:
+                return False, f"Não foi possível conectar ao servidor: {msg[:120]}"
             return False, _terse(msg, 90)
 
         took = time.monotonic() - t0
@@ -753,25 +756,25 @@ PROVIDER = {
         Field("base_url", "Endereço", kind="choice",
               choices=tuple(PRESETS.values()),
               default=PRESETS["Ollama"],
-              hint="A preset, or any address serving /v1/chat/completions"),
+              hint="Uma predefinição ou qualquer endereço que ofereça /v1/chat/completions"),
         # A choice rather than free text, even though the list starts empty:
         # LIST fills it from the endpoint itself, and the panel keeps a choice
         # field typeable so an unlisted model can still be entered. Declared as
         # plain text it rendered as a box LIST had nothing to populate.
         Field("model", "Modelo", kind="choice", choices=(),
-              hint="Filled in from the server — press REFRESH if it is empty"),
+              hint="Preenchido pelo servidor — pressione ATUALIZAR se estiver vazio"),
         Field("api_key", "Chave de API", kind="secret", required=False,
-              hint="Local servers usually need none"),
+              hint="Servidores locais normalmente não precisam de chave"),
         # Filled in by TEST, not asked. The user is the wrong person to ask
         # whether a model is multimodal — see OpenAICompatLLM.can_see. Kept as a
         # field so the answer is stored and so somebody who knows better can
         # override it under MORE.
         Field("vision", "Pode ver imagens", kind="bool",
               default=False, required=False, advanced=True,
-              hint="Set automatically when you press TEST"),
+              hint="Definido automaticamente quando você pressiona TESTAR"),
         Field("max_tools", "Limite de ferramentas", kind="number", default=0,
               required=False, advanced=True,
-              hint="0 = no limit. Small models choose badly past about 12"),
+              hint="0 = sem limite. Modelos pequenos costumam escolher mal acima de 12"),
         Field("max_tool_chars", "Limite do prompt de ferramentas", kind="number", default=0,
               required=False, advanced=True,
               hint="0 = no limit. Characters of tool descriptions sent each  turn"),

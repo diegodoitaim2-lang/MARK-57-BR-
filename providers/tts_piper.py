@@ -197,7 +197,13 @@ def language_of(voice: str) -> str:
     code = str(entry.get("language") or "")
     if code:
         return code.split("_")[0].lower()
-    return voice.split("_")[0].lower() if voice else ""
+    # Piper voice names use both pt_BR and pt-BR forms.  Only the locale
+    # portion matters for language-following; do not let the voice name
+    # ("razo-medium") become part of the language code.
+    if not voice:
+        return ""
+    locale = voice.split("_")[0].split("-")
+    return "-".join(locale[:2]).lower() if len(locale) > 1 else locale[0].lower()
 
 
 def _use_certifi() -> bool:
