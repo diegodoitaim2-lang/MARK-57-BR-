@@ -7,6 +7,7 @@ _qt_datas, _qt_binaries, _qt_hiddenimports = collect_all('PyQt6')
 _piper_datas, _piper_binaries, _piper_hiddenimports = collect_all('piper')
 _whisper_datas, _whisper_binaries, _whisper_hiddenimports = collect_all('faster_whisper')
 _piper_espeak = Path('.venv/Lib/site-packages/piper/espeak-ng-data')
+_vulkan_runtime = Path('runtime/whisper-vulkan')
 _provider_hiddenimports = [
     'providers.llm_openai',
     'providers.stt_whisper',
@@ -23,7 +24,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=_qt_binaries + _piper_binaries + _whisper_binaries,
-    datas=_qt_datas + _piper_datas + _whisper_datas + [('actions', 'actions'), ('plugins', 'plugins'), ('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices'), (str(_piper_espeak), 'piper/espeak-ng-data')],
+    datas=_qt_datas + _piper_datas + _whisper_datas + [('actions', 'actions'), ('plugins', 'plugins'), ('core/face_model.obj', 'core'), ('core/prompt.txt', 'core'), ('config/jarvis.ico', 'config'), ('dashboard/static', 'dashboard/static'), ('providers/voices', 'providers/voices'), (str(_piper_espeak), 'piper/espeak-ng-data'), (str(_vulkan_runtime / 'whisper-server.exe'), 'runtime/whisper-vulkan'), (str(_vulkan_runtime / 'whisper-server-cpu.exe'), 'runtime/whisper-vulkan'), (str(_vulkan_runtime / 'vcomp140.dll'), 'runtime/whisper-vulkan')],
     hiddenimports=_qt_hiddenimports + _piper_hiddenimports + _whisper_hiddenimports + _provider_hiddenimports,
     hookspath=[],
     hooksconfig={},
