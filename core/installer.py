@@ -91,6 +91,9 @@ def install_for_config(config: dict, log: Callable | None = None) -> None:
     Blocking — always call from a background thread.
     Progress is reported via the optional *log* callback (receives a str).
     """
+    if getattr(sys, "frozen", False):
+        return      # the .exe ships its packages; pip cannot run inside it
+
     stt = config.get("stt_engine", "whisper").lower()
     tts = config.get("tts_engine", "edgetts").lower()
 

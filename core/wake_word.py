@@ -86,6 +86,9 @@ def install_and_download(logger: Callable[[str], None] = print,
     _tell = notify or (lambda _msg: None)
     try:
         if not is_installed():
+            if getattr(sys, "frozen", False):
+                from core.frozen_entry import NO_PIP
+                return False, NO_PIP
             logger("Wake word: installing openwakeword (one-time)…")
             _tell("Wake word: installing openwakeword (one-time)…")
             r = subprocess.run(

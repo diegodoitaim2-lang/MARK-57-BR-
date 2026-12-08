@@ -46,6 +46,8 @@ import subprocess
 import wave
 import time
 from importlib.util import find_spec
+
+from providers import whisper_vulkan_model
 from typing import Optional
 
 from . import audio
@@ -125,21 +127,27 @@ class WhisperSTT:
         if self.acceleration == "vulkan":
             root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "runtime", "whisper-vulkan"))
             exe = os.path.join(root, "whisper-server.exe")
-            model = os.path.join(root, "ggml-base.bin")
-            if not (os.path.exists(exe) and os.path.exists(model)):
-                raise RuntimeError("Backend Vulkan ou modelo ggml-base não encontrado")
-            self._vulkan_proc = subprocess.Popen(
-                [exe, "-m", model, "--host", "127.0.0.1", "--port", "8811", "-l", "pt", "-nt"],
-                cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
-            )
+            if not os.path.exists(exe):
+                raise RuntimeError("Backend Vulkan (whisper-server.exe) não encontrado")
+            model = whisper_vulkan_model.ensure()
+            log_path = model.parent / "whisper-server.log"
+            with open(log_path, "wb") as server_log:
+                self._vulkan_proc = subprocess.Popen(
+                    [exe, "-m", str(model), "--host", "127.0.0.1", "--port", "8811", "-l", "pt", "-nt"],
+                    cwd=root, stdout=server_log, stderr=subprocess.STDOUT,
+                )
             import urllib.request
-            for _ in range(40):
+            for _ in range(120):
+                if self._vulkan_proc.poll() is not None:
+                    break
                 try:
                     urllib.request.urlopen("http://127.0.0.1:8811/", timeout=0.25)
-                    break
+                    return "vulkan", time.monotonic() - t0
                 except Exception:
                     time.sleep(0.25)
-            return "vulkan", time.monotonic() - t0
+            self._vulkan_proc.kill()
+            self._vulkan_proc = None
+            raise RuntimeError(f"O servidor de voz pela placa de vídeo não iniciou. Veja {log_path}")
         from faster_whisper import WhisperModel
         model = WhisperModel(
             self.model_name,

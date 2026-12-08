@@ -64,3 +64,13 @@ Este arquivo e `AGENTS.md` são a memória persistente do projeto. A pasta
 `memory/` contém dados operacionais do aplicativo e não deve ser usada para
 guardar chaves ou substituir esta documentação. Em toda nova sessão, consultar
 estes dois arquivos antes de agir.
+
+## Correções do pacote .exe (08/12/2026, ramo `correcoes-exe`)
+
+- Arquivos do programa ficam em `_internal/`; dados do usuário ao lado do `.exe` (`core/paths.py`).
+- Pasta `agents/` incluída no pacote; bibliotecas usadas por `actions/` e `plugins/` agora são declaradas no spec.
+- Chamadas com script ou `-m` não abrem mais uma segunda janela (`core/frozen_entry.py`).
+- Modelo de voz da placa de vídeo é baixado no primeiro uso e conferido.
+- UPX desligado. Autoteste: `JARVIS.exe --selftest relatorio.txt`.
+- Pendente: teste real no PC (voz, microfone, placa de vídeo), instalador, resto da tradução,
+  publicação do servidor na nuvem a partir do `.exe`, instalação de extras dentro do `.exe`.

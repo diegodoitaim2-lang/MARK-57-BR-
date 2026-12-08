@@ -41,6 +41,10 @@ try:
 except Exception as _e:
     print(f"[tls] not installed: {type(_e).__name__}")
 
+# ── Inside the .exe, a call with a script or -m must not open a second window ──
+from core.frozen_entry import handle_child_invocation as _handle_child
+_handle_child()
+
 # ─────────────────────────────────────────────────────────────────────────────
 
 import asyncio
@@ -109,7 +113,8 @@ def get_base_dir():
 
 BASE_DIR        = get_base_dir()
 API_CONFIG_PATH = BASE_DIR / "config" / "api_keys.json"
-PROMPT_PATH     = BASE_DIR / "core" / "prompt.txt"
+# Bundled with the app (inside _internal/ in the .exe), not beside it.
+PROMPT_PATH     = Path(__file__).resolve().parent / "core" / "prompt.txt"
 # The conversation's model. A NAME, not a decision: the ladder lives in
 # core/gemini.py and this is only whichever rung is currently in use, kept here
 # as a module attribute because plugins read it (chat_takeover asks main for it
@@ -2427,7 +2432,7 @@ class JarvisLive:
                     try:
                         news_text = await asyncio.wait_for(news_done, timeout=8.0)
                     except Exception as e:
-                        self.ui.write_log(f"SYS: News fetch timed out/failed: {e!r}")
+                        self.ui.write_log(f"SYS: Falha ou demora ao buscar notícias: {e!r}")
                         news_text = ""
 
                 if not self.session:
@@ -2472,7 +2477,7 @@ class JarvisLive:
             except Exception as e:
                 print(f"[Briefing] Phase 2 error: {e}")
                 print(f"[JARVIS] Briefing phase 2 failed: {e}")
-                self.ui.write_log("SYS: Could not fetch the news for the briefing.")
+                self.ui.write_log("SYS: Não consegui buscar as notícias do resumo.")
 
         self._keep_task(asyncio.create_task(_deliver_news()))
 
@@ -3028,7 +3033,7 @@ class JarvisLive:
                     or "NOT_FOUND" in str(e)
                 ):
                     print("[JARVIS] 🔗 Resumption handle rejected — starting a fresh session")
-                    self.ui.write_log("SYS: Could not restore the conversation — starting fresh.")
+                    self.ui.write_log("SYS: Não consegui retomar a conversa — começando do zero.")
                     self._resume_handle = None
                     self._conn_backoff = 0
                     continue
@@ -3172,4 +3177,7 @@ def main():
     _exit_process(0)
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--selftest"]:
+        from core import selftest
+        sys.exit(selftest.run((sys.argv[2:] or ["selftest.txt"])[0]))
     main()

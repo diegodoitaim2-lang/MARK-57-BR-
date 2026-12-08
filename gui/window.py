@@ -1123,7 +1123,7 @@ class MainWindow(QMainWindow):
 
             self._log.append_log("SYS: Desktop shortcut created.")
         except Exception as e:
-            self._log.append_log(f"ERR: Shortcut failed — {e}")
+            self._log.append_log(f"ERR: Falha ao criar o atalho — {e}")
 
     def _toggle_fullscreen(self):
         if self.isFullScreen():
@@ -1829,7 +1829,7 @@ class MainWindow(QMainWindow):
         row.addWidget(self._input, stretch=1)
 
         send = IconButton("send", 32)
-        send.setToolTip("Send  [Enter]")
+        send.setToolTip("Enviar  [Enter]")
         send.clicked.connect(self._send)
         row.addWidget(send)
         return box
@@ -1848,7 +1848,7 @@ class MainWindow(QMainWindow):
         self._content_ts_lbl = PanelText(w, "code")
 
         dismiss = IconButton("close", 22)
-        dismiss.setToolTip("Dismiss")
+        dismiss.setToolTip("Dispensar")
         dismiss.clicked.connect(w.hide)
         w.add_header_widget(dismiss)
 
@@ -2097,7 +2097,7 @@ class MainWindow(QMainWindow):
         self._quiz_count_lbl = PanelText(w, "code")
 
         quit_btn = IconButton("close", 22)
-        quit_btn.setToolTip("Dismiss")
+        quit_btn.setToolTip("Dispensar")
         quit_btn.clicked.connect(self._hide_quiz)
         w.add_header_widget(quit_btn)
 
@@ -2186,7 +2186,7 @@ class MainWindow(QMainWindow):
             h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(6)
             field = QLineEdit()
             field.setFont(hud_font(9))
-            field.setPlaceholderText("your answer")
+            field.setPlaceholderText("sua resposta")
             field.setStyleSheet(f"""
                 QLineEdit {{
                     background: {C.PANEL2}; color: {C.WHITE};
@@ -2323,7 +2323,7 @@ class MainWindow(QMainWindow):
                                  daemon=True).start()
             return
         size = _fmt_size(p.stat().st_size)
-        self._file_hint.setText(f"{icon}  {p.name}  ·  {size}  ·  Tell {self._assistant_name} what to do with it")
+        self._file_hint.setText(f"{icon}  {p.name}  ·  {size}  ·  Diga ao {self._assistant_name} o que fazer com ele")
         self._log.append_log(f"FILE: {p.name} ({size}) loaded")
         if self.on_text_command:
             msg = (
@@ -2446,9 +2446,9 @@ class MainWindow(QMainWindow):
             enabled = not currently_on
             self._update_autostart_btn(enabled)
             self._log.append_log(
-                f"SYS: Auto-start {'enabled' if enabled else 'disabled'}.")
+                f"SYS: Início automático {'ativado' if enabled else 'desativado'}.")
         except Exception as e:
-            self._log.append_log(f"ERR: Auto-start failed — {e}")
+            self._log.append_log(f"ERR: Falha no início automático — {e}")
 
     def _update_autostart_btn(self, enabled: bool):
         if not hasattr(self, '_autostart_btn'):
@@ -2570,7 +2570,7 @@ class MainWindow(QMainWindow):
             try:
                 scope = self.on_push_to_talk(want)
             except Exception as e:
-                self._log.append_log(f"ERR: Push-to-talk failed — {e}")
+                self._log.append_log(f"ERR: Falha no apertar para falar — {e}")
                 save_push_to_talk_enabled(False)
                 want = False
         self._apply_ptt_shortcut(want and scope != "global")
@@ -2737,7 +2737,7 @@ class MainWindow(QMainWindow):
             if voice_changed:
                 self._log.append_log(f"SYS: Voice set — {voice}")
         except Exception as e:
-            self._log.append_log(f"ERR: Config save failed — {e}")
+            self._log.append_log(f"ERR: Falha ao salvar a configuração — {e}")
 
         self._refresh_identity_rows()
 
@@ -2836,7 +2836,7 @@ class MainWindow(QMainWindow):
             from core.confirm import resolve
             resolve(bool(accepted))
         except Exception as e:
-            self._log.append_log(f"ERR: Confirmation failed — {e}")
+            self._log.append_log(f"ERR: Falha na confirmação — {e}")
 
     def _open_plugin_manager(self):
         plugins = self.get_plugins() if self.get_plugins else []

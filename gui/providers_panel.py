@@ -1112,6 +1112,10 @@ class ProvidersOverlay(_HudOverlay):
         pkg = decl.get("install")
         if not pkg:
             return
+        if getattr(_sys, "frozen", False):
+            from core.frozen_entry import NO_PIP
+            self._say(pid, NO_PIP, C.RED)
+            return
         self._say(pid, f"instalando {pkg} — isso pode levar um minuto…", C.ACC2)
 
         def work():

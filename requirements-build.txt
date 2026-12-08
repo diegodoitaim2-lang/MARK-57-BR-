@@ -1,0 +1,4 @@
+# Needed only to build JARVIS.exe
+pyinstaller>=6,<7
+piper-tts
+faster-whisper

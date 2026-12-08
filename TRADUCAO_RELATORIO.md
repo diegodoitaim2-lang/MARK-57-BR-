@@ -158,7 +158,7 @@ rodada avançou, mas ainda não cobre literalmente tudo o que o usuário vê.
 
 ## Capturas
 
-- `C:\Users\DIEGO\AppData\Local\Temp\mark_lvii_translation_config\captures\main-window-after-events.png`
+- `%USERPROFILE%\AppData\Local\Temp\mark_lvii_translation_config\captures\main-window-after-events.png`
   — janela principal em offscreen.
 - O layout não apresentou corte ou sobreposição. O backend offscreen exibiu
   quadrados no lugar da fonte HUD, então acentos e textos devem ser conferidos
