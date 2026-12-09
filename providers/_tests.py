@@ -798,6 +798,12 @@ async def test_injections_are_not_the_user():
 def test_what_reaches_the_voice():
     """Two faults the log made visible: split words, and a spoken emoji."""
     from providers.engine_pipeline import _speakable, _take_sentences
+    check("formatting marks are not read aloud",
+          _speakable("**Manchetes:**\n- **Economia:** em alta.") == "Manchetes: \n Economia: em alta."
+          or "*" not in _speakable("**Manchetes:**\n- **Economia:** em alta."))
+    from core.wake_word import heard_wake_word
+    check("wake word is recognised", heard_wake_word("Hey, Jarvis!") and heard_wake_word("Djarvis"))
+    check("other speech does not wake it", not heard_wake_word("what a nice day"))
 
     section("[17] What reaches the log, and what reaches the voice")
 

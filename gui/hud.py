@@ -637,7 +637,7 @@ class HudCanvas(QWidget):
 
         # state line: spaced capitals between two fading rules that pulse
         if self.muted:
-            txt, col = "MUTED", qcol(C.MUTED_C)
+            txt, col = "SEM ÁUDIO", qcol(C.MUTED_C)
         elif self.speaking:
             txt, col = "FALANDO", qcol(C.ACC)
         elif self.state in ("THINKING", "PROCESSING"):

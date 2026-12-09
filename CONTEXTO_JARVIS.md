@@ -74,3 +74,7 @@ estes dois arquivos antes de agir.
 - UPX desligado. Autoteste: `JARVIS.exe --selftest relatorio.txt`.
 - Pendente: teste real no PC (voz, microfone, placa de vídeo), instalador, resto da tradução,
   publicação do servidor na nuvem a partir do `.exe`, instalação de extras dentro do `.exe`.
+
+- Teste 1 no PC (08/12): voz OK; falava asteriscos; modo dormindo não ligava; inglês no painel.
+- Corrigido para o teste 2: palavra de ativação dependia do openwakeword (ausente no .exe); dois microfones
+  misturavam o áudio do detector; modo dormindo agora vem ligado; Markdown removido da fala; mais textos traduzidos.

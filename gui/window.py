@@ -257,7 +257,7 @@ class MainWindow(QMainWindow):
         # Muted is the default and the button says so, because a soundtrack
         # talking over JARVIS is the one way this feature could make the
         # assistant worse rather than better.
-        self._video_mute_btn = _vid_btn("🔇  SOUND OFF")
+        self._video_mute_btn = _vid_btn("🔇  SEM SOM")
         self._video_mute_btn.clicked.connect(self._toggle_video_mute)
         _vid_hdr.addWidget(self._video_mute_btn)
 
@@ -520,8 +520,8 @@ class MainWindow(QMainWindow):
     def _on_video_open(self, source: str, title: str, muted: bool,
                        audio_source: str = "") -> None:
         if not HAVE_VIDEO or not self._video_player:
-            self._log.append_log("SYS: Video playback is not available in this Qt "
-                           "install.")
+            self._log.append_log("SYS: Esta instalação não reproduz "
+                           "vídeos.")
             return
         # A video and the live camera cannot share the centre of the HUD.
         self._cam_stop.set()
@@ -679,11 +679,11 @@ class MainWindow(QMainWindow):
                         and not self._video_sound_out.isMuted())
         if sound_on and not self._muted:
             self._video_auto_muted = True
-            self._set_muted(True, "The video's sound is on — silence it, close "
-                                  "it, or press F4 to talk. Typing still works.")
+            self._set_muted(True, "O vídeo está com som — silencie, feche "
+                                  "ou aperte F4 para falar. Digitar continua funcionando.")
         elif not sound_on and self._video_auto_muted:
             self._video_auto_muted = False
-            self._set_muted(False, "The video is quiet again.")
+            self._set_muted(False, "O vídeo está sem som novamente.")
 
     def _sync_video_sound(self) -> None:
         """Keep the separate soundtrack in step with the picture.
@@ -708,7 +708,7 @@ class MainWindow(QMainWindow):
     def _sync_video_mute_btn(self) -> None:
         out = self._video_sound_out if self._video_split else self._video_audio
         muted = bool(out and out.isMuted())
-        self._video_mute_btn.setText("🔇  SOUND OFF" if muted else "🔊  SOUND ON")
+        self._video_mute_btn.setText("🔇  SEM SOM" if muted else "🔊  COM SOM")
 
     def _toggle_video_mute(self) -> None:
         out = self._video_sound_out if self._video_split else self._video_audio
@@ -721,7 +721,7 @@ class MainWindow(QMainWindow):
             err = self._video_player.errorString()
         except Exception:
             pass
-        self._log.append_log(f"SYS: The video could not be played{(' — ' + err) if err else ''}.")
+        self._log.append_log(f"SYS: Não consegui reproduzir o vídeo{(' — ' + err) if err else ''}.")
         self._on_video_close()
 
     def stop_video(self) -> None:
@@ -1517,10 +1517,10 @@ class MainWindow(QMainWindow):
         if not r:
             return
         stamp = lambda ts: _time.strftime("%Y-%m-%d %H:%M", _time.localtime(ts))  # noqa: E731
-        lines = [r["name"], "", f"When: {eng.describe(r)}"]
+        lines = [r["name"], "", f"Quando: {eng.describe(r)}"]
         if r["trigger"]["type"] == "time" and r.get("next_ts") and r.get("enabled"):
-            lines.append(f"Next: {stamp(r['next_ts'])}")
-        what = {"say": "Says", "prompt": "Carries out", "task": "Background task"}.get(r["kind"])
+            lines.append(f"Próxima: {stamp(r['next_ts'])}")
+        what = {"say": "Diz", "prompt": "Executa", "task": "Tarefa em segundo plano"}.get(r["kind"])
         if what and r.get("text"):
             lines.append(f"{what}: {r['text']}")
         for key, value in (r.get("options") or {}).items():
@@ -1529,14 +1529,14 @@ class MainWindow(QMainWindow):
                 lines += [f"  · {v}" for v in value]
             elif value not in ("", None):
                 lines.append(f"{key}: {value}")
-        state = "on" if r.get("enabled") else "off"
-        lines.append(f"State: {state}{' · held back in quiet hours' if r.get('quiet') else ''}"
-                     f" · ran {int(r.get('runs') or 0)} times")
+        state = "ligada" if r.get("enabled") else "desligada"
+        lines.append(f"Situação: {state}{' · pausada no horário de silêncio' if r.get('quiet') else ''}"
+                     f" · executada {int(r.get('runs') or 0)} vez(es)")
         if r.get("last_run"):
-            lines.append(f"Last: {stamp(r['last_run'])} — {r.get('last_result') or ''}")
-        lines += ["", "Change it by voice — \"move the briefing to 08:30\", "
-                      "\"turn the check-in off\", \"remind me every Friday at 17:00\"."]
-        self._show_content("ROUTINE", "\n".join(lines)[:4000])
+            lines.append(f"Última: {stamp(r['last_run'])} — {r.get('last_result') or ''}")
+        lines += ["", "Mude por voz — \"mude o resumo para 08:30\", "
+                      "\"desligue as perguntas\", \"me lembre toda sexta às 17:00\"."]
+        self._show_content("ROTINA", "\n".join(lines)[:4000])
 
     def _refresh_tasks(self) -> None:
         if getattr(self, "_tasks_stack", None) is not None and self._tasks_stack.currentIndex() == 1:
@@ -2050,7 +2050,7 @@ class MainWindow(QMainWindow):
             parts.append(
                 f'<div style="margin-top:6px; border-top:1px solid {C.BORDER};'
                 f' padding-top:7px; color:{C.TEXT_MED};">'
-                'The document does not settle:</div>')
+                'O documento não resolve:</div>')
             for u in unclear:
                 parts.append(
                     f'<div style="margin-left:12px; color:{C.TEXT_MED};">'
@@ -2126,7 +2126,7 @@ class MainWindow(QMainWindow):
 
         foot = QHBoxLayout()
         foot.addStretch()
-        self._quiz_next_btn = self._quiz_btn("NEXT  →", primary=True)
+        self._quiz_next_btn = self._quiz_btn("PRÓXIMA  →", primary=True)
         self._quiz_next_btn.setFixedWidth(120)
         self._quiz_next_btn.clicked.connect(self._quiz_next)
         self._quiz_next_btn.hide()
@@ -2194,7 +2194,7 @@ class MainWindow(QMainWindow):
                 }}
                 QLineEdit:focus {{ border-color: {C.PRI_DIM}; }}
             """)
-            send = self._quiz_btn("ANSWER", primary=True)
+            send = self._quiz_btn("RESPONDER", primary=True)
             send.setFixedWidth(90)
             field.returnPressed.connect(lambda: self._quiz_submit(field.text()))
             send.clicked.connect(lambda: self._quiz_submit(field.text()))
@@ -2235,7 +2235,7 @@ class MainWindow(QMainWindow):
         else:
             # Open answers and near-miss gap-fills are JARVIS's to judge. Saying
             # so is honest; marking it wrong here would be a guess.
-            mark, colour = "…  noted — I'll go over this one with you", C.ACC2
+            mark, colour = "…  anotado — vou revisar esta com você", C.ACC2
         note = q.get("note") or ""
         self._quiz_note_lbl.setText(mark + (("\n" + note) if note else ""))
         self._quiz_note_lbl.setStyleSheet(f"color: {colour}; background: transparent;")
@@ -2340,11 +2340,11 @@ class MainWindow(QMainWindow):
 
     def _open_remote(self):
         if not self.on_remote_clicked:
-            self._log.append_log("SYS: Dashboard not running — remote unavailable.")
+            self._log.append_log("SYS: Painel remoto desligado — acesso remoto indisponível.")
             return
         result = self.on_remote_clicked()
         if not result:
-            self._log.append_log("SYS: Could not generate remote key.")
+            self._log.append_log("SYS: Não consegui gerar a chave remota.")
             return
         url    = result[0]
         key    = result[1]
@@ -2367,7 +2367,7 @@ class MainWindow(QMainWindow):
         ov.closed.connect(lambda: setattr(self, '_remote_overlay', None))
         ov.show()
         self._remote_overlay = ov
-        self._log.append_log(f"SYS: Remote key generated — manual: {manual or url}")
+        self._log.append_log(f"SYS: Chave remota gerada — endereço: {manual or url}")
 
     # ── Auto-start ──────────────────────────────────────────────────────────────
 
@@ -2521,13 +2521,13 @@ class MainWindow(QMainWindow):
         from memory.config_manager import get_push_to_talk_enabled
 
         ptt = get_push_to_talk_enabled()
-        self._ptt_btn.setText(f"🎚  PUSH-TO-TALK: {chord_label()}" if ptt
-                              else "🎚  PUSH-TO-TALK: OFF")
+        self._ptt_btn.setText(f"🎚  APERTAR PARA FALAR: {chord_label()}" if ptt
+                              else "🎚  APERTAR PARA FALAR: DESL.")
         self._ptt_btn.setStyleSheet(btn_css("on" if ptt else "off"))
         self._ptt_btn.setToolTip(
-            "Microphone stays closed until you hold the key — nothing is sent "
-            "while you are not holding it." if ptt
-            else "Hold a key to talk instead of streaming the mic continuously.")
+            "O microfone fica fechado até você segurar a tecla — nada é enviado "
+            "enquanto ela estiver solta." if ptt
+            else "Segure uma tecla para falar, em vez de deixar o microfone aberto.")
 
     def _refresh_hud_btn(self):
         from memory.config_manager import get_hud_style
@@ -2538,11 +2538,11 @@ class MainWindow(QMainWindow):
                               else "◉  HUD: NÚCLEO REATOR")
         self._hud_btn.setStyleSheet(btn_css("choice"))
         self._hud_btn.setToolTip(
-            "An animated head that speaks your words and shows what JARVIS is "
-            "doing. Tap to switch to the reactor core."
+            "Uma cabeça animada que acompanha a fala e mostra o que o JARVIS "
+            "faz. Clique para trocar para o núcleo."
             if face else
-            "A 3-D reactor core that turns with the state and moves with your "
-            "voice. Tap to switch to the animated head.")
+            "Um núcleo 3D que muda com o estado e se move com a sua "
+            "voz. Clique para trocar para a cabeça animada.")
 
     def _toggle_hud_style(self):
         """Swap the centrepiece. Both objects stay in memory, so the change is
@@ -2557,8 +2557,8 @@ class MainWindow(QMainWindow):
             pass
         self._refresh_hud_btn()
         self._log.append_log(
-            "SYS: HUD switched to the animated face." if want == "face"
-            else "SYS: HUD switched to the reactor core.")
+            "SYS: Visual trocado para o rosto animado." if want == "face"
+            else "SYS: Visual trocado para o núcleo.")
 
     def _toggle_ptt(self):
         from memory.config_manager import (get_push_to_talk_enabled,
@@ -2624,7 +2624,7 @@ class MainWindow(QMainWindow):
         st = self._wake_state()
         if not st["ready"]:
             # First time: download openwakeword + model in a worker thread.
-            self._wake_btn.setText("⬇  DOWNLOADING… (one-time)")
+            self._wake_btn.setText("⬇  PREPARANDO…")
             self._wake_btn.setEnabled(False)
             def _work():
                 try:
@@ -2650,7 +2650,7 @@ class MainWindow(QMainWindow):
         self._refresh_wake_btns()
 
     def _on_wake_install_done(self, ok: bool, msg: str):
-        self._log_sig.emit(f"SYS: {'Wake word ready.' if ok else 'Wake word setup failed: ' + msg}")
+        self._log_sig.emit(f"SYS: {'Palavra de ativação pronta.' if ok else 'Falha na palavra de ativação: ' + msg}")
         self._refresh_wake_btns()
 
     def _tap_wake_manual(self):
@@ -2664,7 +2664,7 @@ class MainWindow(QMainWindow):
     def _update_brief_btn(self, enabled: bool):
         if not hasattr(self, '_brief_btn'):
             return
-        self._brief_btn.setText("☀  MORNING BRIEF: ON" if enabled else "☀  MORNING BRIEF: OFF")
+        self._brief_btn.setText("☀  RESUMO DA MANHÃ: LIGADO" if enabled else "☀  RESUMO DA MANHÃ: DESLIGADO")
         self._brief_btn.setStyleSheet(btn_css("on" if enabled else "off"))
 
     def _open_customize(self):
@@ -2733,9 +2733,9 @@ class MainWindow(QMainWindow):
             update_config(**fields)
             self._log.append_log(f"SYS: Identity updated — {display}")
             if color_changed:
-                self._log.append_log(f"SYS: UI colour applied — {ui_color}")
+                self._log.append_log(f"SYS: Cor aplicada — {ui_color}")
             if voice_changed:
-                self._log.append_log(f"SYS: Voice set — {voice}")
+                self._log.append_log(f"SYS: Voz definida — {voice}")
         except Exception as e:
             self._log.append_log(f"ERR: Falha ao salvar a configuração — {e}")
 
@@ -2800,7 +2800,7 @@ class MainWindow(QMainWindow):
         transcript across such a rebuild through session resumption, and one
         path that is known to work is better than two that look alike."""
         self._refresh_identity_rows()
-        self._log.append_log("SYS: Engine settings saved — reconnecting.")
+        self._log.append_log("SYS: Configurações salvas — reconectando.")
         if self.on_audio_device_change:
             self.on_audio_device_change()
 
@@ -2915,14 +2915,14 @@ class MainWindow(QMainWindow):
         self._style_mute_btn()
         if muted:
             self._apply_state("MUTED")
-            self._log.append_log("SYS: Microphone muted." + (f" {note}" if note else ""))
+            self._log.append_log("SYS: Microfone desligado." + (f" {note}" if note else ""))
         else:
             self._apply_state("LISTENING")
-            self._log.append_log("SYS: Microphone active." + (f" {note}" if note else ""))
+            self._log.append_log("SYS: Microfone ligado." + (f" {note}" if note else ""))
 
     def _style_mute_btn(self):
         if self._muted:
-            self._mute_btn.set_look("mic_off", "MIC MUTED", "MUTED_C")
+            self._mute_btn.set_look("mic_off", "MIC DESLIGADO", "MUTED_C")
         else:
             self._mute_btn.set_look("mic", "MICROFONE LOCAL", "GREEN")
         self._refresh_status_strip()

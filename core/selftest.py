@@ -36,6 +36,13 @@ def run(report_path: str) -> int:
         except Exception as e:
             check(f"módulo {name}", False, repr(e))
 
+    try:
+        from faster_whisper.vad import get_vad_model
+        get_vad_model()
+        check("detector de voz (palavra de ativação)", True)
+    except Exception as e:
+        check("detector de voz (palavra de ativação)", False, repr(e))
+
     for folder in ("actions", "plugins"):
         for path in sorted((RESOURCE_DIR / folder).glob("*.py")):
             if path.name.startswith("_"):

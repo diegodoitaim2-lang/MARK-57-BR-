@@ -810,6 +810,10 @@ class JarvisLive:
         try:
             import sounddevice as sd
             def callback(indata, frames, time_info, status):
+                # Only until the conversation microphone is up: two streams
+                # feeding one detector interleaved their audio into noise.
+                if time.monotonic() - getattr(self, "_main_mic_at", 0.0) < 1.0:
+                    return
                 if self._wake_enabled and not self._awake and self._wake_detector:
                     self._wake_detector.feed(indata)
             self._wake_stream = sd.InputStream(
@@ -1881,6 +1885,7 @@ class JarvisLive:
         loop = asyncio.get_event_loop()
 
         def callback(indata, frames, time_info, status):
+            self._main_mic_at = time.monotonic()
             # ── Wake-word gate ───────────────────────────────────────────────
             # While asleep, the mic audio NEVER goes to Gemini (nothing is
             # streamed, so JARVIS can't respond to speech not addressed to it and

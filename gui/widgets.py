@@ -459,7 +459,7 @@ class _DropCanvas(QWidget):
     def _paint_drag_over(self, p, W, H):
         p.setFont(px_font(12, QFont.Weight.DemiBold, spacing=2))
         p.setPen(QPen(qcol(C.PRI)))
-        p.drawText(QRectF(0, 0, W, H), Qt.AlignmentFlag.AlignCenter, "RELEASE TO LOAD")
+        p.drawText(QRectF(0, 0, W, H), Qt.AlignmentFlag.AlignCenter, "SOLTE PARA CARREGAR")
 
     def _paint_file(self, p, W, H):
         path = Path(self._z._current_file)
@@ -469,10 +469,10 @@ class _DropCanvas(QWidget):
             size_str = _fmt_size(path.stat().st_size)
         except OSError:
             size_str = "?"
-        ext_str = path.suffix.upper().lstrip(".") or "FILE"
+        ext_str = path.suffix.upper().lstrip(".") or "ARQUIVO"
         if cat == "folder":
             n = self._z._folder_files
-            ext_str, size_str = "FOLDER", f"{n}{'+' if n >= 5000 else ''} files"
+            ext_str, size_str = "PASTA", f"{n}{'+' if n >= 5000 else ''} arquivos"
 
         p.setFont(QFont("Segoe UI Emoji", 13) if _OS == "Windows" else QFont("Arial", 13))
         p.setPen(QPen(qcol(icon_col)))
@@ -1275,8 +1275,8 @@ class TaskRow(QWidget):
             return f"{used:.0f}/{t['budget']['minutes']}m"
         if s == "scheduled":
             return time.strftime("%H:%M", time.localtime(t.get("not_before") or 0))
-        return {"waiting_quota": "WAIT", "queued": "QUEUED", "done": "DONE",
-                "failed": "FAILED", "cancelled": "STOPPED"}.get(s, s.upper())
+        return {"waiting_quota": "ESPERA", "queued": "NA FILA", "done": "PRONTO",
+                "failed": "FALHOU", "cancelled": "PARADO"}.get(s, s.upper())
 
     def paintEvent(self, _):
         t = self._task

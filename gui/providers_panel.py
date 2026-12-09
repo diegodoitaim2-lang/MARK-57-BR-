@@ -383,8 +383,8 @@ class ProvidersOverlay(_HudOverlay):
             box.setCurrentIndex(j)
         elif keep:
             box.setCurrentText(keep)
-        self._say(pid, f"{len(items)} model{'s' if len(items) != 1 else ''} "
-                       f"found on this server — pick one above.", C.TEXT_DIM)
+        self._say(pid, f"{len(items)} modelo(s) "
+                       f"encontrado(s) — escolha um acima.", C.TEXT_DIM)
 
     def _set_mode(self, value: str) -> None:
         if value == self._mode:
@@ -477,7 +477,7 @@ class ProvidersOverlay(_HudOverlay):
         STORED, not derived. The first version worked it out by comparing the
         saved address against each entry's — which is elegant and wrong, and it
         showed up immediately: pick "Whisper on this computer", reopen the
-        panel, and the box reads "— not set —" while the form beneath it is
+        panel, and the box reads "— não definido —" while the form beneath it is
         fully drawn. That entry's address is the empty string, so any config
         whose address had ever been touched matched nothing and fell through to
         no selection at all.
@@ -636,7 +636,7 @@ class ProvidersOverlay(_HudOverlay):
                 note = (note + " · needs install").strip(" ·")
             return f"{label}{'   —  ' + note if note else ''}"
 
-        box = self._service_combo(slot, ("— not set —", ""), fmt)
+        box = self._service_combo(slot, ("— não definido —", ""), fmt)
         sid = self._pipe.get(slot, "")
         self._select(box, sid)
         box.currentIndexChanged.connect(
@@ -717,12 +717,12 @@ class ProvidersOverlay(_HudOverlay):
                 carried[f.key] = (self._line(str(stored.get(f.key, "") or "")), f)
                 continue
             # The provider declares the key optional because local servers take
-            # none — and that one declaration was printing "(optional)" and
+            # none — and that one declaration was printing "(opcional)" and
             # "Local servers usually need none" under MiniMax and OpenAI, which
             # refuse every request without one.
             if f.key == "api_key" and entry.get("local") is False:
                 f = replace(f, required=True,
-                            hint=f"Needed — create one in your {entry['label']} account")
+                            hint=f"Obrigatória — crie na sua conta {entry['label']}")
             if f.key == "backend":
                 carried[f.key] = (self._line(
                     str(entry.get("values", {}).get("backend")
@@ -736,7 +736,7 @@ class ProvidersOverlay(_HudOverlay):
 
         for _key, (w, f) in shown.items():
             lay.addWidget(self._label(
-                f.label + ("" if f.required else "   (optional)"), 7, C.TEXT_DIM))
+                f.label + ("" if f.required else "   (opcional)"), 7, C.TEXT_DIM))
             lay.addWidget(w)
             # A text box already shows its hint as placeholder text. Adding the
             # label as well printed every hint twice, which is how the panel
@@ -753,18 +753,18 @@ class ProvidersOverlay(_HudOverlay):
         self._status[pid] = status
 
         brow = QHBoxLayout(); brow.setSpacing(6)
-        brow.addWidget(self._btn("TEST", lambda _=0, p=pid: self._test(p), C.PRI))
+        brow.addWidget(self._btn("TESTAR", lambda _=0, p=pid: self._test(p), C.PRI))
         # Not "LIST" any more: the list arrives on its own when a service is
         # chosen. This is the button for when it did not — the server was
         # starting up, or a model has just been pulled.
         if any(k in shown for k in ("model", "voice_id", "voice")):
-            brow.addWidget(self._btn("↻ REFRESH", lambda _=0, p=pid: self._list(p)))
+            brow.addWidget(self._btn("↻ ATUALIZAR", lambda _=0, p=pid: self._list(p)))
         if advanced:
             brow.addWidget(self._btn(
-                ("⌃ LESS" if self._more.get(pid) else "⌄ MORE"),
+                ("⌃ MENOS" if self._more.get(pid) else "⌄ MAIS"),
                 lambda _=0, p=pid: self._toggle_more(p)))
         if not decl.get("_available", True) and decl.get("install"):
-            brow.addWidget(self._btn(f"INSTALL {decl['install']}",
+            brow.addWidget(self._btn(f"INSTALAR {decl['install']}",
                                      lambda _=0, p=pid: self._install(p), C.ACC2))
         brow.addStretch(1)
         holder = QWidget()
@@ -776,7 +776,7 @@ class ProvidersOverlay(_HudOverlay):
         if self._more.get(pid):
             lay.addWidget(self._label("─" * 46, 7, C.BORDER))
             for f, w in advanced:
-                lay.addWidget(self._label(f"{f.label}   (optional)", 7, C.TEXT_DIM))
+                lay.addWidget(self._label(f"{f.label}   (opcional)", 7, C.TEXT_DIM))
                 lay.addWidget(w)
                 if f.hint and not isinstance(w, QLineEdit):
                     lay.addWidget(self._label(f.hint, 7, C.TEXT_DIM))
@@ -844,7 +844,7 @@ class ProvidersOverlay(_HudOverlay):
         def fmt(entry, _decl):
             mark = "🖥" if entry.get("local") else (
                 "☁" if entry.get("local") is False else "  ")
-            return f"{mark}  Fall back to {entry['label']}"
+            return f"{mark}  Usar como reserva: {entry['label']}"
 
         self._sidecar_combo = self._service_combo(
             "llm", ("Somente Gemini  —  como sempre foi", ""), fmt)
@@ -894,8 +894,8 @@ class ProvidersOverlay(_HudOverlay):
         def fmt(entry, _decl):
             mark = "🖥" if entry.get("local") else (
                 "☁" if entry.get("local") is False else "  ")
-            star = "   ★ recommended" if entry.get("id") == "minimax" else ""
-            return f"{mark}  Code with {entry['label']}{star}"
+            star = "   ★ recomendado" if entry.get("id") == "minimax" else ""
+            return f"{mark}  Programar com {entry['label']}{star}"
 
         self._coding_combo = self._service_combo(
             "llm", ("Igual às solicitações em segundo plano", ""), fmt)

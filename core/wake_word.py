@@ -18,10 +18,8 @@ CPU. The pretrained wake phrase used here is "Hey Jarvis".
 from __future__ import annotations
 
 import queue
-import subprocess
-import sys
+import re
 import threading
-from pathlib import Path
 from typing import Callable
 
 # Pretrained openwakeword model that listens for "Hey Jarvis".
@@ -35,6 +33,9 @@ DEFAULT_THRESHOLD = 0.50
 SAMPLE_RATE = 16000
 DETECTOR_BLOCK = 1280  # 80 ms, the native openWakeWord inference window
 WHISPER_WINDOW = 2.0
+WHISPER_STEP = 0.8      # windows overlap, so the name is never cut in half
+# How "Jarvis" tends to be transcribed when said with a Portuguese accent.
+_WAKE_RE = re.compile(r"\b(?:d?jarv[ie]s|jervis|jarves)\b", re.IGNORECASE)
 # The selected Windows capture endpoint is arriving unusually quiet on this
 # machine. Boost only the local wake-word copy; the command audio path remains
 # unchanged after activation.
@@ -42,80 +43,28 @@ INPUT_GAIN = 3.0
 
 
 def is_installed() -> bool:
-    """True if the openwakeword package is importable (no model check)."""
+    """True if the speech library the detector uses is importable."""
     try:
         import importlib.util
-        return importlib.util.find_spec("openwakeword") is not None
+        return importlib.util.find_spec("faster_whisper") is not None
     except Exception:
         return False
 
 
 def is_ready() -> bool:
-    """True if openwakeword is installed AND its model files are present on disk.
+    """The model is fetched by the detector itself on first start."""
+    return is_installed()
 
-    This is a cheap, DETERMINISTIC file-existence check. It deliberately does NOT
-    construct a Model to probe readiness — doing that is slow and, worse, can clash
-    with the detector's own Model when it's already running, which intermittently
-    returned False and made the UI flicker to 'not downloaded'. Never raises.
-    """
-    if not is_installed():
-        return False
-    try:
-        import openwakeword
-        models_dir = Path(openwakeword.__file__).resolve().parent / "resources" / "models"
-        if not models_dir.is_dir():
-            return False
-        has_wake = (any(models_dir.glob(f"{WAKE_MODEL}*.onnx"))
-                    or any(models_dir.glob(f"{WAKE_MODEL}*.tflite")))
-        has_mel = (any(models_dir.glob("melspectrogram*.onnx"))
-                   or any(models_dir.glob("melspectrogram*.tflite")))
-        has_emb = (any(models_dir.glob("embedding_model*.onnx"))
-                   or any(models_dir.glob("embedding_model*.tflite")))
-        return bool(has_wake and has_mel and has_emb)
-    except Exception:
-        return False
+
+def heard_wake_word(text: str) -> bool:
+    return bool(_WAKE_RE.search(text or ""))
 
 
 def install_and_download(logger: Callable[[str], None] = print,
                          notify: Callable[[str], None] | None = None) -> tuple[bool, str]:
-    """
-    One-click setup for the UI button: pip-install openwakeword if missing, then
-    download the wake model. Returns (ok, message). Never raises — every failure
-    is reported through the returned message and the logger.
-    """
-    _tell = notify or (lambda _msg: None)
-    try:
-        if not is_installed():
-            if getattr(sys, "frozen", False):
-                from core.frozen_entry import NO_PIP
-                return False, NO_PIP
-            logger("Wake word: installing openwakeword (one-time)…")
-            _tell("Wake word: installing openwakeword (one-time)…")
-            r = subprocess.run(
-                [sys.executable, "-m", "pip", "install", "openwakeword"],
-                capture_output=True, text=True, encoding="utf-8", errors="replace",
-            )
-            if r.returncode != 0:
-                tail = (r.stderr or r.stdout or "").strip().splitlines()[-1:] or [""]
-                return False, f"pip install failed: {tail[0][:160]}"
-        # Download the pretrained melspectrogram/embedding + wake models.
-        logger("Wake word: downloading models…")
-        _tell("Wake word: downloading models…")
-        try:
-            import openwakeword.utils as _u
-            try:
-                _u.download_models([WAKE_MODEL])
-            except TypeError:
-                _u.download_models()   # older signature downloads the default set
-        except Exception as e:
-            return False, f"model download failed: {e}"
-
-        if not is_ready():
-            return False, "installed, but the wake model could not be loaded."
-        logger("Wake word: ready.")
-        return True, "Wake word installed and ready."
-    except Exception as e:
-        return False, f"setup error: {e}"
+    if is_installed():
+        return True, "Palavra de ativação pronta."
+    return False, "Falta o reconhecimento de voz (faster-whisper)."
 
 
 class WakeWordDetector:
@@ -181,21 +130,9 @@ class WakeWordDetector:
         return self._ready
 
     def reset(self) -> None:
-        """Forget what was heard so far — call it when the assistant goes to sleep.
-        Done on the detector's own thread, which is the only one that touches
-        the model."""
+        """Forget what was heard so far — call it when the assistant goes to sleep."""
         self._reset_pending = True
         self._pending_audio = None
-
-    def _reset_model(self) -> None:
-        # The model keeps its recent audio features and scores. Left alone, one
-        # "Hey Jarvis" fired a dozen times in a row (measured: 12), and audio
-        # from before the assistant woke was still in there when it went back
-        # to sleep — so it could wake again on words said minutes earlier.
-        try:
-            self._model.reset()
-        except Exception:
-            pass
 
     def feed(self, frame_int16) -> None:
         """Called from the mic callback (real-time thread). Must stay cheap and
@@ -223,6 +160,8 @@ class WakeWordDetector:
 
     def _loop(self) -> None:
         import numpy as np
+        window = np.zeros(0, dtype=np.int16)
+        fresh = 0
         while self._running:
             try:
                 frame = self._queue.get()
@@ -230,46 +169,19 @@ class WakeWordDetector:
                     break
                 if self._reset_pending:
                     self._reset_pending = False
-                    self._reset_model()
-                if self._whisper is not None:
-                    # Gather a short local window before transcribing.
-                    window = [frame]
-                    need = int(SAMPLE_RATE * WHISPER_WINDOW)
-                    total = len(frame)
-                    while total < need and self._running:
-                        nxt = self._queue.get(timeout=0.5)
-                        if nxt is None:
-                            return
-                        window.append(nxt)
-                        total += len(nxt)
-                    audio = np.concatenate(window).astype(np.float32) / 32768.0
-                    segments, _ = self._whisper.transcribe(
-                        audio, language="en", beam_size=1, best_of=1,
-                        vad_filter=True, condition_on_previous_text=False)
-                    text = " ".join(s.text for s in segments).lower()
-                    if text.strip():
-                        self._logger(f"Wake word transcript: {text.strip()[:80]}")
-                    if "jarvis" in text:
-                        self._drain()
-                        self._on_detect()
+                    window, fresh = window[:0], 0
+                window = np.concatenate((window, frame))[-int(SAMPLE_RATE * WHISPER_WINDOW):]
+                fresh += len(frame)
+                if fresh < SAMPLE_RATE * WHISPER_STEP:
                     continue
-                scores = self._model.predict(np.asarray(frame, dtype=np.int16))
-                score = 0.0
-                if isinstance(scores, dict):
-                    # match the jarvis model regardless of exact key suffix
-                    for k, v in scores.items():
-                        if "jarvis" in k.lower():
-                            score = max(score, float(v))
-                    if score == 0.0 and scores:
-                        score = max(float(v) for v in scores.values())
-                if score >= self._threshold:
-                    # drain any backlog and clear the model, so one utterance is one wake
+                fresh = 0
+                segments, _ = self._whisper.transcribe(
+                    window.astype(np.float32) / 32768.0, language="en", beam_size=1,
+                    best_of=1, vad_filter=True, condition_on_previous_text=False)
+                if heard_wake_word(" ".join(s.text for s in segments)):
+                    window = window[:0]     # one utterance is one wake
                     self._drain()
-                    self._reset_model()
-                    try:
-                        self._on_detect()
-                    except Exception as e:
-                        self._logger(f"Wake word: on_detect error — {e}")
+                    self._on_detect()
             except Exception as e:
                 self._logger(f"Wake word: inference error — {e}")
 

@@ -23,6 +23,11 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           PYTHONUTF8: "1"
         run: .venv\Scripts\python -m providers._tests
+      - name: Palavra de ativacao
+        continue-on-error: true
+        env:
+          PYTHONUTF8: "1"
+        run: .venv\Scripts\python tools\testar_palavra_de_ativacao.py
       - name: Montar o programa
         shell: pwsh
         run: ./installer/BUILD_WINDOWS_INSTALLER.ps1
