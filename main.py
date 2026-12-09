@@ -48,11 +48,36 @@ _handle_child()
 # The .exe has no console, so what the program prints would vanish. Keep it in a
 # file beside the program (rewritten at each start) to find out what went wrong.
 import pathlib as _pl
+_TEE = None
 if getattr(_sys, "frozen", False):
     try:
         _log_file = open(_pl.Path(_sys.executable).resolve().parent / "jarvis.log", "w",
                          encoding="utf-8", errors="replace", buffering=1)
-        _sys.stdout = _sys.stderr = _log_file
+        class _Tee:
+            """Write to jarvis.log and, once the window exists, to its log too."""
+            sink = None
+            def __init__(self, f): self.f, self._buf = f, ""
+            def write(self, t):
+                try:
+                    self.f.write(t)
+                    self._buf += t
+                    while "\n" in self._buf:
+                        line, self._buf = self._buf.split("\n", 1)
+                        line = line.strip()
+                        if line and _Tee.sink and any(k in line.lower() for k in (
+                                "error", "erro", "traceback", "exception", "warn",
+                                "fail", "falh", "[wake]", "[jarvis]", "⚠", "❌")):
+                            try: _Tee.sink("SYS: " + line[:300])
+                            except Exception: pass
+                except Exception:
+                    pass
+                return len(t)
+            def flush(self):
+                try: self.f.flush()
+                except Exception: pass
+            def isatty(self): return False
+        _sys.stdout = _sys.stderr = _Tee(_log_file)
+        _TEE = _Tee
     except OSError:
         pass
 
@@ -799,6 +824,7 @@ class JarvisLive:
         # It is True whenever wake word is OFF, so default behaviour is unchanged.
         self._wake_enabled     = get_wake_word_enabled()
         self._awake            = not self._wake_enabled
+        self.ui.asleep         = self._wake_enabled
         self._wake_detector: WakeWordDetector | None = None
         self._wake_stream = None
         self._wake_sleep_timeout = WAKE_SLEEP_TIMEOUT
@@ -881,6 +907,7 @@ class JarvisLive:
         if self._awake:
             return
         self._awake = True
+        self.ui.asleep = False
         self._last_user_speech = time.monotonic()   # start the auto-sleep clock now
         if not self.ui.muted:
             self.ui.set_state("LISTENING")
@@ -890,6 +917,7 @@ class JarvisLive:
         if not self._awake:
             return
         self._awake = False
+        self.ui.asleep = True
         detector = getattr(self, "_wake_detector", None)
         if detector is not None:
             detector.reset()        # nothing heard before sleeping may wake it again
@@ -3172,6 +3200,12 @@ def _exit_process(code: int = 0) -> None:
 
 def main():
     ui = JarvisUI("face.png")
+    if _TEE is not None:
+        _TEE.sink = ui.write_log
+    def _hook(et, ev, tb):
+        print("ERRO não tratado: " + "".join(traceback.format_exception(et, ev, tb))[-600:])
+    sys.excepthook = _hook
+    threading.excepthook = lambda a: _hook(a.exc_type, a.exc_value, a.exc_traceback)
     holder: dict = {}
 
     def runner():

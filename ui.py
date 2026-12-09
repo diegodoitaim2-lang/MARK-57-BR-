@@ -260,6 +260,10 @@ class JarvisUI:
         self._win.notify_phone_connected()
 
     def set_state(self, state: str):
+        # While asleep the header must say so, whatever finishing a reply or a
+        # tool call tries to show.
+        if getattr(self, "asleep", False) and state in ("LISTENING", "IDLE"):
+            state = "SLEEPING"
         self._win._state_sig.emit(state)
 
     def write_log(self, text: str):

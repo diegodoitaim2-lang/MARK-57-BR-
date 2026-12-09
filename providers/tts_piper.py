@@ -203,7 +203,7 @@ def language_of(voice: str) -> str:
     if not voice:
         return ""
     locale = voice.split("_")[0].split("-")
-    return "-".join(locale[:2]).lower() if len(locale) > 1 else locale[0].lower()
+    return locale[0].lower()
 
 
 def _use_certifi() -> bool:
@@ -285,6 +285,7 @@ class PiperTTS:
                                                                    "False",
                                                                    "false")
         self.speed = _num(cfg.get("speed"), 1.0)
+        self._speed_set = abs(self.speed - 1.0) > 0.01
         self.caps = dict(DEFAULT_CAPS)
         self.caps["audio_out"] = True
         # The voice that actually spoke last. With language-following the
@@ -409,11 +410,16 @@ class PiperTTS:
         from piper import SynthesisConfig
 
         cfg = None
-        if self.speed and abs(self.speed - 1.0) > 0.01:
+        speed = self.speed
+        # Razo speaks about 10% faster than Faber and runs words together at
+        # its natural pace; slow it down unless the user chose a speed.
+        if (not self._speed_set) and "razo" in self.last_voice.lower():
+            speed = 0.9
+        if speed and abs(speed - 1.0) > 0.01:
             try:
                 # Piper's "length scale" is the inverse of speed: a longer
                 # sentence takes more time, so 2x speed is 0.5 length.
-                cfg = SynthesisConfig(length_scale=1.0 / self.speed)
+                cfg = SynthesisConfig(length_scale=1.0 / speed)
             except Exception:
                 cfg = None
         out = []

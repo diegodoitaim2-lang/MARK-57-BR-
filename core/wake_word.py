@@ -173,9 +173,24 @@ class WakeWordDetector:
         a moment after it begins, and then ignored until the next pause.
         """
         import numpy as np
-        from faster_whisper.vad import VadOptions, get_speech_timestamps
+        try:
+            from faster_whisper.vad import VadOptions, get_speech_timestamps
+            vad = VadOptions(min_silence_duration_ms=400, speech_pad_ms=100)
+        except Exception as e:
+            self._notify(f"Detector sem filtro de voz ({e}); usando o volume.")
+            vad = None
 
-        vad = VadOptions(min_silence_duration_ms=400, speech_pad_ms=100)
+            def get_speech_timestamps(audio, _opt):
+                # Fallback: loud 100 ms blocks count as speech.
+                blk = SAMPLE_RATE // 10
+                n = len(audio) // blk
+                if n == 0:
+                    return []
+                rms = np.sqrt((audio[:n * blk].reshape(n, blk) ** 2).mean(axis=1))
+                on = np.where(rms > 0.02)[0]
+                if on.size == 0:
+                    return []
+                return [{"start": int(on[0] * blk), "end": int((on[-1] + 1) * blk)}]
         size = int(SAMPLE_RATE * UTTERANCE_WINDOW)
         window = np.zeros(0, dtype=np.int16)
         total = 0               # samples received since the thread started
@@ -222,6 +237,8 @@ class WakeWordDetector:
                 text = " ".join(s.text for s in segments).strip()
                 if text and self._trace is not None:
                     self._trace.append(text)
+                self._logger(f"Detector ouviu: \"{text[:80]}\"" if text
+                             else "Detector ouviu um som sem palavras.")
                 if heard_wake_word(text):
                     window = window[:0]
                     self._drain()
@@ -229,7 +246,10 @@ class WakeWordDetector:
                 # Never more than about a third of the time, however long it talks.
                 next_allowed = time.monotonic() + 2.0 * (time.monotonic() - started)
             except Exception as e:
-                self._logger(f"Wake word: inference error — {e}")
+                now = time.monotonic()
+                if now - getattr(self, "_err_at", 0.0) > 10.0:
+                    self._err_at = now
+                    self._logger(f"Wake word: erro no detector — {type(e).__name__}: {e}")
 
     def _drain(self) -> None:
         try:
