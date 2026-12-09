@@ -15,7 +15,7 @@ jobs:
         with:
           name: JARVIS-windows
           path: JARVIS
-          run-id: 48339002113
+          run-id: 48400498964
           github-token: ${{ github.token }}
       - name: Compactar e publicar
         env:
@@ -24,7 +24,7 @@ jobs:
           test -f JARVIS/JARVIS.exe
           zip -qr JARVIS-windows.zip JARVIS
           cat > notas.md <<'FIM'
-          **Versão de teste** (pode ter falhas). Digitar acorda o assistente; menos CPU no modo dormindo.
+          **Versão de teste** (pode ter falhas). Escuta só o começo de cada fala; avisa se o chat não conectou; grava o arquivo jarvis.log.
 
           1. Baixe **JARVIS-windows.zip** abaixo.
           2. Clique com o botão direito e escolha **Extrair Tudo**.
@@ -32,6 +32,6 @@ jobs:
 
           Baseado no Mark LVII, de FatihMakes. Uso não comercial (veja o arquivo LICENSE).
           FIM
-          gh release create teste-3 JARVIS-windows.zip --repo "$GITHUB_REPOSITORY" \
+          gh release create teste-4 JARVIS-windows.zip --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "JARVIS em portugues - teste 3" --notes-file notas.md --prerelease
+            --title "JARVIS em portugues - teste 4" --notes-file notas.md --prerelease
