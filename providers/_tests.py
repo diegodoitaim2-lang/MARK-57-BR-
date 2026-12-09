@@ -802,7 +802,10 @@ def test_what_reaches_the_voice():
           _speakable("**Manchetes:**\n- **Economia:** em alta.") == "Manchetes: \n Economia: em alta."
           or "*" not in _speakable("**Manchetes:**\n- **Economia:** em alta."))
     from core.wake_word import heard_wake_word
-    check("wake word is recognised", heard_wake_word("Hey, Jarvis!") and heard_wake_word("Djarvis"))
+    check("wake word is recognised", heard_wake_word("Hey, Jarvis!") and heard_wake_word("Djarvis")
+          and heard_wake_word("Hey, Javis."))
+    check("similar Portuguese words do not wake it",
+          not any(map(heard_wake_word, ("já vi esse filme", "serviço de jardinagem", "o Jair"))))
     check("other speech does not wake it", not heard_wake_word("what a nice day"))
 
     section("[17] What reaches the log, and what reaches the voice")

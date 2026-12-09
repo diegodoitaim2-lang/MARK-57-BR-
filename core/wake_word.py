@@ -34,10 +34,10 @@ SAMPLE_RATE = 16000
 DETECTOR_BLOCK = 1280  # 80 ms, the native openWakeWord inference window
 WHISPER_WINDOW = 2.0
 LANGUAGE = "en"
-HOTWORDS = None
 WHISPER_STEP = 0.8      # windows overlap, so the name is never cut in half
+# No "hotwords" hint on purpose: it woke on "já vi" and "jardinagem".
 # How "Jarvis" tends to be transcribed when said with a Portuguese accent.
-_WAKE_RE = re.compile(r"\b(?:d?jarv[ie]s|jervis|jarves)\b", re.IGNORECASE)
+_WAKE_RE = re.compile(r"\b(?:d?jar?a?v[ie]se?|jervis|jarves)\b", re.IGNORECASE)
 # The selected Windows capture endpoint is arriving unusually quiet on this
 # machine. Boost only the local wake-word copy; the command audio path remains
 # unchanged after activation.
@@ -179,8 +179,7 @@ class WakeWordDetector:
                     continue
                 fresh = 0
                 segments, _ = self._whisper.transcribe(
-                    window.astype(np.float32) / 32768.0, language=LANGUAGE,
-                    hotwords=HOTWORDS, beam_size=1,
+                    window.astype(np.float32) / 32768.0, language=LANGUAGE, beam_size=1,
                     best_of=1, vad_filter=True, condition_on_previous_text=False)
                 text = " ".join(s.text for s in segments).strip()
                 if text and self._trace is not None:
