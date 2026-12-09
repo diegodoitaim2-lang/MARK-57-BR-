@@ -33,6 +33,8 @@ DEFAULT_THRESHOLD = 0.50
 SAMPLE_RATE = 16000
 DETECTOR_BLOCK = 1280  # 80 ms, the native openWakeWord inference window
 WHISPER_WINDOW = 2.0
+LANGUAGE = "en"
+HOTWORDS = None
 WHISPER_STEP = 0.8      # windows overlap, so the name is never cut in half
 # How "Jarvis" tends to be transcribed when said with a Portuguese accent.
 _WAKE_RE = re.compile(r"\b(?:d?jarv[ie]s|jervis|jarves)\b", re.IGNORECASE)
@@ -92,6 +94,7 @@ class WakeWordDetector:
         self._reset_pending = False
         self._pending_audio = None
         self._whisper = None
+        self._trace = None      # tests collect transcripts here; never logged
 
     def start(self) -> bool:
         """Load the model and spawn the inference thread. Returns True on success.
@@ -176,9 +179,13 @@ class WakeWordDetector:
                     continue
                 fresh = 0
                 segments, _ = self._whisper.transcribe(
-                    window.astype(np.float32) / 32768.0, language="en", beam_size=1,
+                    window.astype(np.float32) / 32768.0, language=LANGUAGE,
+                    hotwords=HOTWORDS, beam_size=1,
                     best_of=1, vad_filter=True, condition_on_previous_text=False)
-                if heard_wake_word(" ".join(s.text for s in segments)):
+                text = " ".join(s.text for s in segments).strip()
+                if text and self._trace is not None:
+                    self._trace.append(text)
+                if heard_wake_word(text):
                     window = window[:0]     # one utterance is one wake
                     self._drain()
                     self._on_detect()
