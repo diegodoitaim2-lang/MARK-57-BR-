@@ -45,6 +45,17 @@ except Exception as _e:
 from core.frozen_entry import handle_child_invocation as _handle_child
 _handle_child()
 
+# The .exe has no console, so what the program prints would vanish. Keep it in a
+# file beside the program (rewritten at each start) to find out what went wrong.
+import pathlib as _pl
+if getattr(_sys, "frozen", False):
+    try:
+        _log_file = open(_pl.Path(_sys.executable).resolve().parent / "jarvis.log", "w",
+                         encoding="utf-8", errors="replace", buffering=1)
+        _sys.stdout = _sys.stderr = _log_file
+    except OSError:
+        pass
+
 # ─────────────────────────────────────────────────────────────────────────────
 
 import asyncio
@@ -1294,6 +1305,9 @@ class JarvisLive:
 
     def _on_text_command(self, text: str):
         if not self._loop or not self.session:
+            print("[JARVIS] typed message dropped: engine not connected yet")
+            self.ui.write_log("SYS: O assistente ainda está conectando ao motor — tente de novo em alguns segundos. "
+                              "Se isso continuar, veja Configurações → Motor e provedores.")
             return
         # Typing is deliberate, so it wakes the assistant; the sleep clock then
         # starts from this message instead of from the last time anyone spoke.
