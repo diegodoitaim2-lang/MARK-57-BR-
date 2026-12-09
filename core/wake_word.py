@@ -190,7 +190,7 @@ class WakeWordDetector:
                 if self._reset_pending:
                     self._reset_pending = False
                     window, fresh = window[:0], 0
-                    done_onset = total
+                    done_onset = -10 ** 9
                 window = np.concatenate((window, frame))[-size:]
                 total += len(frame)
                 fresh += len(frame)
