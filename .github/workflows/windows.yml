@@ -28,6 +28,14 @@ jobs:
         env:
           PYTHONUTF8: "1"
         run: .venv\Scripts\python tools\testar_palavra_de_ativacao.py
+      - name: Comparar detector
+        continue-on-error: true
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -m venv .cmp
+          .cmp\Scripts\python -m pip install openwakeword "piper-tts>=1.4,<1.5" numpy
+          .cmp\Scripts\python tools\comparar_openwakeword.py
       - name: Montar o programa
         shell: pwsh
         run: ./installer/BUILD_WINDOWS_INSTALLER.ps1
