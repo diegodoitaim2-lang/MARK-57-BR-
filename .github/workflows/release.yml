@@ -1,0 +1,37 @@
+name: Pagina de download
+# Publica, como versão de teste, o pacote já montado e testado na execução abaixo.
+on:
+  push:
+    branches: [correcoes-exe]
+    paths: [.github/workflows/release.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: JARVIS-windows
+          path: JARVIS
+          run-id: 48180699373
+          github-token: ${{ github.token }}
+      - name: Compactar e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f JARVIS/JARVIS.exe
+          zip -qr JARVIS-windows.zip JARVIS
+          cat > notas.md <<'FIM'
+          **Versão de teste** (pode ter falhas).
+
+          1. Baixe **JARVIS-windows.zip** abaixo.
+          2. Clique com o botão direito e escolha **Extrair Tudo**.
+          3. Abra a pasta **JARVIS** e depois o **JARVIS.exe**.
+
+          Baseado no Mark LVII, de FatihMakes. Uso não comercial (veja o arquivo LICENSE).
+          FIM
+          gh release create teste-1 JARVIS-windows.zip --repo "$GITHUB_REPOSITORY" \
+            --target 72c7d5c5cf8c3634e61125b578e1f403fae93dd8 \
+            --title "JARVIS em portugues - teste 1" --notes-file notas.md --prerelease
