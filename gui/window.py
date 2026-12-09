@@ -385,6 +385,7 @@ class MainWindow(QMainWindow):
         self._clock_tmr = QTimer(self)
         self._clock_tmr.timeout.connect(self._tick_clock)
         self._clock_tmr.start(1000)
+        self._clock_tmr.timeout.connect(self._tick_wake_btns)
         self._tick_clock()
 
         # Metric update timer
@@ -2491,6 +2492,12 @@ class MainWindow(QMainWindow):
         except Exception:
             pass
         return {"ready": ready, "enabled": enabled, "awake": True}
+
+    def _tick_wake_btns(self):
+        # The drawer's sleep/wake button must follow the real state, which changes
+        # on its own (wake word, timeout) while the drawer stays open.
+        if hasattr(self, "_ctrl_drawer") and self._ctrl_drawer.isVisible():
+            self._refresh_wake_btns()
 
     def _refresh_wake_btns(self):
         if not hasattr(self, '_wake_btn'):

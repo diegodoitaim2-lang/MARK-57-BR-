@@ -28,14 +28,17 @@ for name in ("pt_BR-faber-medium", "pt-BR-razo-medium"):
         pcm = (np.clip(audio, -1, 1) * 32767 / 3).astype(np.int16)   # feed() applies x3
         pcm = np.concatenate((np.zeros(16000, np.int16), pcm, np.zeros(32000, np.int16)))
         detector.reset()
+        cpu0, wall0 = time.process_time(), time.monotonic()
         detector._trace = []
         heard.clear()
         for i in range(0, len(pcm), 1280):
             detector.feed(pcm[i:i + 1280])
             time.sleep(0.08)
+        used = (time.process_time() - cpu0) / (time.monotonic() - wall0)
         time.sleep(3)
         ok = bool(heard) == expected
         wrong += not ok
+        print(f"CPU {used:.2f} nucleos")
         print(f"{'OK   ' if ok else 'ERRO '} {name} | {text!r} | acordou={bool(heard)} | ouviu={detector._trace[-3:]}")
 print(f"erros: {wrong} de {2 * len(CASES)}")
 detector.stop()

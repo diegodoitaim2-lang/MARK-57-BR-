@@ -1295,12 +1295,11 @@ class JarvisLive:
     def _on_text_command(self, text: str):
         if not self._loop or not self.session:
             return
-        # Respect wake-word sleep: a typed command must not be answered while
-        # asleep either (the sleep gate is not just for the mic). Wake first with
-        # "Hey Jarvis" or the WAKE NOW button.
+        # Typing is deliberate, so it wakes the assistant; the sleep clock then
+        # starts from this message instead of from the last time anyone spoke.
         if self._wake_enabled and not self._awake:
-            self.ui.write_log("SYS: Estou dormindo — diga 'Hey Jarvis' ou toque primeiro em ACORDAR AGORA.")
-            return
+            self.wake(reason="texto digitado")
+        self._last_user_speech = time.monotonic()
         asyncio.run_coroutine_threadsafe(
             self.session.send_client_content(
                 turns={"role": "user", "parts": [{"text": text}]},
@@ -1319,6 +1318,7 @@ class JarvisLive:
         if value:
             self._tail_until = 0.0
         else:
+            self._last_user_speech = time.monotonic()   # time to answer back
             # Hold the guard open across the device's own output latency plus a
             # margin for the room. The microphone is NOT muted during it — the
             # guard still lets a genuine reply through, so answering instantly

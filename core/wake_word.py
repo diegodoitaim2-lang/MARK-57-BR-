@@ -20,6 +20,7 @@ from __future__ import annotations
 import queue
 import re
 import threading
+import time
 from typing import Callable
 
 # Pretrained openwakeword model that listens for "Hey Jarvis".
@@ -105,7 +106,8 @@ class WakeWordDetector:
             # Whisper is used locally as the wake detector because the bundled
             # openWakeWord model does not recognize this machine's microphone.
             from faster_whisper import WhisperModel
-            self._whisper = WhisperModel("base", device="cpu", compute_type="int8")
+            self._whisper = WhisperModel("base", device="cpu", compute_type="int8",
+                                       cpu_threads=2, num_workers=1)
         except Exception as e:
             self._logger(f"Wake word: could not load model — {e}")
             self._notify("Wake word unavailable — use the WAKE NOW button.")
@@ -165,6 +167,7 @@ class WakeWordDetector:
         import numpy as np
         window = np.zeros(0, dtype=np.int16)
         fresh = 0
+        next_allowed = 0.0
         while self._running:
             try:
                 frame = self._queue.get()
@@ -175,9 +178,10 @@ class WakeWordDetector:
                     window, fresh = window[:0], 0
                 window = np.concatenate((window, frame))[-int(SAMPLE_RATE * WHISPER_WINDOW):]
                 fresh += len(frame)
-                if fresh < SAMPLE_RATE * WHISPER_STEP:
+                if fresh < SAMPLE_RATE * WHISPER_STEP or time.monotonic() < next_allowed:
                     continue
                 fresh = 0
+                started = time.monotonic()
                 segments, _ = self._whisper.transcribe(
                     window.astype(np.float32) / 32768.0, language=LANGUAGE, beam_size=1,
                     best_of=1, vad_filter=True, condition_on_previous_text=False)
@@ -188,6 +192,9 @@ class WakeWordDetector:
                     window = window[:0]     # one utterance is one wake
                     self._drain()
                     self._on_detect()
+                # Rest twice as long as the work took, so a slow computer is never
+                # kept at 100% by someone simply talking nearby (about 1/3 duty).
+                next_allowed = time.monotonic() + 2.0 * (time.monotonic() - started)
             except Exception as e:
                 self._logger(f"Wake word: inference error — {e}")
 
